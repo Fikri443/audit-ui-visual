@@ -32,6 +32,8 @@
 //   ] }
 // With "clickFirst" the viewport shot is taken before scrolling, so a popup the click opened is in it. A popup that
 // closes on scroll is still missing from the -full shot and the scroll items.
+// If the clickFirst target is below the first screen, the click itself scrolls the window: the viewport shot is then
+// not from the top of the page, and a popup that closes on scroll can be missing from it too.
 // Limits: only the window is scrolled, not scrolling elements inside the page. At most 60 viewports are
 // scrolled through and the network wait gives up after 5 s, so very long or slow pages can stay incomplete.
 // An item says 'fail' and writes nothing when its selector matches nothing, when the target is not in the
