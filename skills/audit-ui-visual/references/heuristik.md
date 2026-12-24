@@ -1,6 +1,6 @@
 # Heuristik audit visual
 
-Ini daftar periksa yang dipakai saat menilai setiap screenshot. Lihat gambarnya sendiri dengan tool Read.
+Ini daftar periksa yang dipakai saat menilai setiap screenshot. Lihat gambarnya sendiri dengan tool pembaca gambar host (`Read` di Claude Code, `view_image` di Codex).
 Jangan menilai dari kode. Setiap temuan harus bisa ditunjuk di gambar, karena butuh koordinat pin.
 
 ## A. Pola lintas halaman (cek dulu, biasanya akar masalah)

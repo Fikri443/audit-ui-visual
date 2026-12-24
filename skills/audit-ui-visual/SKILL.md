@@ -1,6 +1,6 @@
 ---
 name: audit-ui-visual
-description: Audit visual UI/UX sebuah aplikasi web sebagai desainer UI/UX profesional. Langkahnya memotret semua menu lewat Playwright di Docker (desktop, HP, mode gelap), lalu menilai setiap screenshot secara langsung dengan kritik jujur, severity, skor per halaman, dan koordinat pin. Hasilnya dipublikasikan sebagai artifact interaktif berisi temuan yang bisa diklik di atas screenshot, pola masalah lintas halaman, mockup usulan memakai token desain aplikasi, dan urutan perbaikan. Pakai skill ini saat Fikri minta "cek tampilannya", "audit UI/UX", "nilai secara visual", "kritik desain aplikasi", "lihat semua menu dan beri pendapat", "buat mockup perbaikan", atau mengeluhkan tampilan yang kurang clean, walau ia tidak menyebut nama skill.
+description: Audit visual UI/UX sebuah aplikasi web sebagai desainer UI/UX profesional. Langkahnya memotret semua menu lewat Playwright di Docker (desktop, HP, mode gelap), lalu menilai setiap screenshot secara langsung dengan kritik jujur, severity, skor per halaman, dan koordinat pin. Hasilnya halaman interaktif (artifact di Claude Code, folder HTML di Codex) berisi temuan yang bisa diklik di atas screenshot, pola masalah lintas halaman, mockup usulan memakai token desain aplikasi, dan urutan perbaikan. Pakai skill ini saat Fikri minta "cek tampilannya", "audit UI/UX", "nilai secara visual", "kritik desain aplikasi", "lihat semua menu dan beri pendapat", "buat mockup perbaikan", atau mengeluhkan tampilan yang kurang clean, walau ia tidak menyebut nama skill.
 ---
 
 # Audit UI visual
@@ -16,7 +16,7 @@ https://claude.ai/artifact/8PYnGo6NS6yzr2uwDcQMgB. Source-nya ada di
 ## Aturan tetap
 
 - **Semua eksekusi lewat Docker** (aturan global Fikri): Playwright, ffmpeg, dan render check. Jangan
-  `npm install` atau `playwright install` di host. Jangan mount `~`, `~/.ssh`, `~/.claude`, `.env` asli,
+  `npm install` atau `playwright install` di host. Jangan mount `~`, `~/.ssh`, `~/.claude`, `~/.codex`, `.env` asli,
   atau `docker.sock`.
 - **Jangan ubah kode aplikasi** selama audit. Audit menghasilkan artifact, bukan commit. Perbaikan
   dikerjakan hanya kalau Fikri memintanya sesudah itu.
@@ -27,6 +27,18 @@ https://claude.ai/artifact/8PYnGo6NS6yzr2uwDcQMgB. Source-nya ada di
 - **Jujur.** Sebut juga yang sudah bagus. Jangan menaikkan skor. Angka di mockup harus diambil dari data
   nyata yang terlihat di screenshot; ilustrasi ditandai `contoh`/"ilustrasi".
 - **Audit, bukan pentest.** Kalau melihat celah keamanan, cukup catat. Jangan mengujinya.
+
+## Beda host
+
+Skill ini dipakai di Claude Code dan Codex. Langkahnya sama; yang berbeda hanya tiga hal ini:
+
+| Hal | Claude Code | Codex |
+|---|---|---|
+| Melihat gambar | tool `Read` | tool `view_image` |
+| Folder kerja | scratchpad sesi | folder sementara di luar repo, mis. `mktemp -d` |
+| Hasil akhir | artifact di claude.ai (link) | folder HTML + `shots/` di disk (path), lihat langkah 6 |
+
+Jangan menilai tanpa melihat gambarnya. Kalau host tidak punya tool pembaca gambar, berhenti dan laporkan.
 
 ## Langkah
 
@@ -41,7 +53,7 @@ https://claude.ai/artifact/8PYnGo6NS6yzr2uwDcQMgB. Source-nya ada di
    `kol-emkay-test-playwright:local` (modul di `/app/node_modules`) atau
    `mcr.microsoft.com/playwright:<versi>`; untuk image resmi, modulnya perlu dipasang **di dalam**
    container. Image ffmpeg: `jrottenberg/ffmpeg:7.1-alpine`.
-4. Buat folder kerja di scratchpad: `audit/` berisi `raw/`, `site/shots/`, dan `chk/`.
+4. Buat folder kerja (lihat "Beda host"): `audit/` berisi `raw/`, `site/shots/`, dan `chk/`.
 
 ### 2. Potret semua menu
 
@@ -70,7 +82,7 @@ Total sebaiknya di bawah ±3 MB (sekitar 60–250 KB per gambar).
 
 ### 4. Nilai setiap screenshot
 
-Buka **setiap** gambar dengan tool Read. Untuk halaman panjang, lihat juga versi `-full`. Kerjakan
+Buka **setiap** gambar dengan tool pembaca gambar host (`Read` atau `view_image`). Untuk halaman panjang, lihat juga versi `-full`. Kerjakan
 dengan daftar di [references/heuristik.md](references/heuristik.md):
 
 1. Mulai dari pola lintas halaman G1–G8.
@@ -115,16 +127,25 @@ Lihat gambar di `chk/`. Lakukan satu putaran perbaikan, lalu publish. Biasanya y
 - chip yang meluber;
 - semua view tampil sekaligus karena aturan `[hidden]` hilang.
 
-Publish dengan tool Artifact:
+**Claude Code:** publish dengan tool artifact yang ada di sesi (`Artifact`, atau `publish_files` dari
+server `claude-artifacts`):
 
-- `file_path` diisi file HTML-nya, dan `icon: "checklist"`.
-- `files` memetakan `"shots/<nama>.jpg"` ke file JPG-nya.
-- Sebelum publish ulang ke URL yang sama, panggil Artifact `read` dulu bila artifact itu bukan dari
-  sesi ini.
+- file HTML-nya sebagai halaman (`index.html`), dan `icon: "checklist"`.
+- setiap JPG dipetakan ke `shots/<nama>.jpg`.
+- Sebelum publish ulang ke URL yang sama, baca dulu artifact itu bila bukan dari sesi ini.
+
+**Codex** (tidak ada tool artifact): hasil akhirnya folder di disk.
+
+- Salin `site/` ke folder awet yang disebut Fikri. Kalau tidak disebut, pakai
+  `docs/audit-ui/<YYYYMMDD>-<nama-app>/` di workspace, bukan di repo aplikasi yang diaudit.
+- Template tidak punya kepala dokumen karena biasanya ditambahkan saat publish. Tambahkan baris ini
+  di paling atas file HTML supaya huruf dan tata letaknya benar saat dibuka langsung:
+  `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">`
+- Jangan menyebutnya sudah terbit atau memberi link. Laporkan path file HTML-nya.
 
 ### 7. Laporkan ke Fikri
 
-- link artifact;
+- link artifact (Claude Code) atau path file HTML (Codex);
 - skor total dan 3–4 temuan terbesar beserta angkanya;
 - rekomendasi tegas untuk keluhan Fikri;
 - pernyataan bahwa kode aplikasi tidak diubah;
