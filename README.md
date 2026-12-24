@@ -40,6 +40,12 @@ Mulai sesi baru setelah memasang supaya skill terbaca.
 - Claude Code: `/audit-ui-visual <alamat atau nama aplikasi>`
 - Codex: `$audit-ui-visual <alamat atau nama aplikasi>`
 
+Di Codex, sandbox harus diberi akses jaringan supaya bisa memakai Docker, misalnya:
+
+```bash
+codex exec -s workspace-write -c sandbox_workspace_write.network_access=true '$audit-ui-visual <alamat>'
+```
+
 Skill juga terpicu oleh permintaan biasa seperti "cek tampilannya" atau "audit UI/UX aplikasi ini".
 
 Akun login untuk aplikasi yang diaudit diberikan lewat variabel lingkungan `AUDIT_EMAIL` dan

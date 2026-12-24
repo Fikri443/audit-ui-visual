@@ -37,6 +37,7 @@ Skill ini dipakai di Claude Code dan Codex. Langkahnya sama; yang berbeda hanya 
 | Melihat gambar | tool `Read` | tool `view_image` |
 | Folder kerja | scratchpad sesi | folder sementara di luar repo, mis. `mktemp -d` |
 | Hasil akhir | artifact di claude.ai (link) | folder HTML + `shots/` di disk (path), lihat langkah 6 |
+| Docker | langsung | sandbox harus diberi akses jaringan (`-c sandbox_workspace_write.network_access=true`); tanpa itu Docker menolak |
 
 Jangan menilai tanpa melihat gambarnya. Kalau host tidak punya tool pembaca gambar, berhenti dan laporkan.
 
