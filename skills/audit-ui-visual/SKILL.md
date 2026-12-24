@@ -86,6 +86,8 @@ Batasnya:
 
 - Untuk halaman dengan `clickFirst`, potret layar biasa diambil sebelum digulir supaya popup yang dibuka klik itu
   ikut terpotret. Popup yang menutup saat digulir tetap tidak ada di potret `-full` dan butir `scroll`.
+- Bila tombol `clickFirst` ada di bawah layar pertama, halaman ikut tergulir saat tombol diklik. Potret layarnya
+  lalu tidak diambil dari atas halaman, dan popup yang menutup saat digulir bisa tidak terpotret.
 - Hanya jendela yang digulir. Isi di dalam elemen yang punya gulir sendiri tidak ikut. Di aplikasi seperti
   itu, butir `to` tanpa `offset` yang elemennya sudah tampak sebagian tetap `ok` walau posisinya tidak di
   awal elemen.
