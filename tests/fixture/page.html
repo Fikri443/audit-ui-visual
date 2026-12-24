@@ -1,0 +1,22 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  /* Smooth scrolling on purpose: the capture script must still be on target when it shoots. */
+  html { scroll-behavior: smooth; }
+  body { margin: 0; }
+  section { height: 100vh; position: relative; }
+  #a { background: rgb(255, 0, 0); }
+  #b { background: rgb(0, 255, 0); }
+  #c { background: rgb(0, 0, 255); }
+  /* Black until it enters the viewport, like a scroll-triggered reveal. */
+  #reveal { position: absolute; left: 0; top: 0; width: 100px; height: 100px; background: rgb(0, 0, 0); }
+  #reveal.in { background: rgb(255, 255, 255); }
+</style>
+<section id="a"></section>
+<section id="b"></section>
+<section id="c"><div id="reveal"></div></section>
+<script>
+  new IntersectionObserver(([e]) => { if (e.isIntersecting) e.target.classList.add('in'); })
+    .observe(document.getElementById('reveal'));
+</script>

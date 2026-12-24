@@ -1,0 +1,7 @@
+<!doctype html>
+<meta charset="utf-8">
+<body style="margin:0;height:300vh">
+<script>
+  // Quiet while loading; a request that never ends starts only once the page is scrolled.
+  addEventListener('scroll', () => fetch('/hang'), { once: true });
+</script>

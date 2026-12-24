@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: rgb(255, 255, 255); }
+  #top { height: 100vh; background: rgb(255, 0, 0); }
+  #gap { height: 1100vh; }
+  /* Turns white only when scrolling rests with it in view, like a debounced lazy loader. */
+  #rest { position: absolute; top: 500vh; left: 0; width: 100px; height: 100px; background: rgb(0, 0, 0); }
+  img { display: block; width: 200px; height: 200px; }
+</style>
+<div id="top"></div>
+<div id="gap"></div>
+<div id="rest"></div>
+<!-- the server answers /slow.svg late -->
+<img loading="lazy" src="/slow.svg" alt="">
+<script>
+  let timer;
+  addEventListener('scroll', () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      const el = document.getElementById('rest');
+      const r = el.getBoundingClientRect();
+      if (r.bottom > 0 && r.top < innerHeight) el.style.background = 'rgb(255, 255, 255)';
+    }, 80);
+  });
+</script>

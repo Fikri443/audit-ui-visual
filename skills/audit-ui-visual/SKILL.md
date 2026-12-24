@@ -62,6 +62,36 @@ Salin `scripts/capture.cjs` ke folder kerja, lalu tulis `config.json` (format ad
 Isinya: semua route menu, halaman detail lewat `clickFirst`, 1–2 halaman mode gelap, dan 2 halaman HP.
 Sertakan juga halaman login.
 
+Skrip menggulir jendela setiap halaman sekali, satu layar per langkah, sebelum memotret, supaya isi yang
+muncul saat digulir berkesempatan ikut terpotret. Untuk situs satu halaman atau halaman panjang, tambahkan
+`scroll` di entri halaman (`pages`, `dark`, atau `mobile`) untuk satu potret layar per posisi:
+
+```json
+{ "name": "01-id", "path": "/id", "scroll": [
+  { "name": "tentang", "to": "#about" },
+  { "name": "produksi-2", "to": "#production", "offset": 1.2 },
+  { "name": "tengah", "offset": 3 }
+] }
+```
+
+- `to` adalah selector; awal elemen itu ditaruh di atas layar. `offset` menggeser lagi sekian tinggi layar
+  (berguna untuk adegan yang menempel saat digulir). Tanpa `to`, `offset` dihitung dari atas halaman.
+- Hasilnya `<nama halaman>-<nama butir>.png`. Gulir yang mentok di akhir halaman tetap `ok`.
+- Butir ditulis `fail` tanpa berkas bila selector tidak ditemukan, elemen tujuan tidak ada di layar setelah
+  digulir ke sana, atau `offset` lebih dari 0 padahal jendela tidak bisa digulir.
+- Nama berkas yang sudah ditulis dalam satu kali jalan (huruf besar/kecil dianggap sama) juga `fail`,
+  termasuk dua halaman bernama sama. Berkas pertama dipertahankan.
+
+Batasnya:
+
+- Hanya jendela yang digulir. Isi di dalam elemen yang punya gulir sendiri tidak ikut. Di aplikasi seperti
+  itu, butir `to` tanpa `offset` yang elemennya sudah tampak sebagian tetap `ok` walau posisinya tidak di
+  awal elemen.
+- Gulir awal paling banyak 60 layar, dan tunggu jaringan berhenti setelah 5 detik. Di halaman yang sangat
+  panjang atau lambat, sebagian isi bisa belum muncul; periksa potretnya.
+- Waktu per halaman bertambah sampai sekitar 15 detik, ditambah `settleMs` per butir. Untuk banyak halaman
+  atau butir, naikkan `timeoutMs` (bawaan 300000).
+
 ```bash
 docker run --rm --network <jaringan-app> -v "$PWD":/w -e NODE_PATH=/app/node_modules \
   -e AUDIT_EMAIL="$EMAIL" -e AUDIT_PASSWORD="$PASS" <image-playwright> node /w/capture.cjs /w/config.json

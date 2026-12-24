@@ -1,0 +1,14 @@
+<!doctype html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- an app shell: the window cannot scroll, only #scroller does -->
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; }
+  #scroller { height: 100%; overflow: auto; }
+  section { height: 100%; }
+</style>
+<div id="scroller">
+  <section id="first" style="background: rgb(255, 0, 0)"></section>
+  <section style="background: rgb(0, 255, 0)"></section>
+  <section id="deep" style="background: rgb(0, 0, 255)"></section>
+</div>
