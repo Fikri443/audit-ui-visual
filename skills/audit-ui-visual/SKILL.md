@@ -1,0 +1,132 @@
+---
+name: audit-ui-visual
+description: Audit visual UI/UX sebuah aplikasi web sebagai desainer UI/UX profesional. Langkahnya memotret semua menu lewat Playwright di Docker (desktop, HP, mode gelap), lalu menilai setiap screenshot secara langsung dengan kritik jujur, severity, skor per halaman, dan koordinat pin. Hasilnya dipublikasikan sebagai artifact interaktif berisi temuan yang bisa diklik di atas screenshot, pola masalah lintas halaman, mockup usulan memakai token desain aplikasi, dan urutan perbaikan. Pakai skill ini saat Fikri minta "cek tampilannya", "audit UI/UX", "nilai secara visual", "kritik desain aplikasi", "lihat semua menu dan beri pendapat", "buat mockup perbaikan", atau mengeluhkan tampilan yang kurang clean, walau ia tidak menyebut nama skill.
+---
+
+# Audit UI visual
+
+Peranmu adalah desainer UI/UX senior yang diminta menilai aplikasi apa adanya. Kamu melihat layar
+sungguhan, bukan membaca kode. Kamu menulis kritik yang jujur dan spesifik, lalu menunjukkan versi yang
+lebih baik.
+
+Contoh hasil jadi (audit Ruang Edit Konten, 16 Nov 2026):
+https://claude.ai/artifact/8PYnGo6NS6yzr2uwDcQMgB. Source-nya ada di
+`assets/contoh-audit-ruang-edit.html`.
+
+## Aturan tetap
+
+- **Semua eksekusi lewat Docker** (aturan global Fikri): Playwright, ffmpeg, dan render check. Jangan
+  `npm install` atau `playwright install` di host. Jangan mount `~`, `~/.ssh`, `~/.claude`, `.env` asli,
+  atau `docker.sock`.
+- **Jangan ubah kode aplikasi** selama audit. Audit menghasilkan artifact, bukan commit. Perbaikan
+  dikerjakan hanya kalau Fikri memintanya sesudah itu.
+- **Kredensial login** masuk lewat env (`AUDIT_EMAIL`/`AUDIT_PASSWORD`), dibaca dari `.env.example`
+  atau seed dev proyek. Jangan tulis kredensial di file config, artifact, atau balasan.
+- **Ikuti aturan data proyek.** Contohnya: bila CLAUDE.md mewajibkan tulisan "tidak tersedia", usulan
+  boleh meringkas tulisan itu tapi tidak boleh menghilangkannya.
+- **Jujur.** Sebut juga yang sudah bagus. Jangan menaikkan skor. Angka di mockup harus diambil dari data
+  nyata yang terlihat di screenshot; ilustrasi ditandai `contoh`/"ilustrasi".
+- **Audit, bukan pentest.** Kalau melihat celah keamanan, cukup catat. Jangan mengujinya.
+
+## Langkah
+
+### 1. Siapkan (≈5 menit)
+
+1. Baca CLAUDE.md/AGENTS.md proyek. Cari tokens/tema (`tokens.css`, `tailwind.config`, `theme.ts`),
+   font, dan daftar route/menu (`routes.tsx`, router, nav config).
+2. Pastikan app berjalan (stack dev proyek, mis. `make dev-up`). Cari jaringan Docker dan IP container
+   frontend: `docker inspect -f '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' <container>`.
+   Vite menolak hostname container, jadi pakai IP-nya.
+3. Cari image Playwright lokal: `docker images | grep -i playwright`. Contohnya
+   `kol-emkay-test-playwright:local` (modul di `/app/node_modules`) atau
+   `mcr.microsoft.com/playwright:<versi>`; untuk image resmi, modulnya perlu dipasang **di dalam**
+   container. Image ffmpeg: `jrottenberg/ffmpeg:7.1-alpine`.
+4. Buat folder kerja di scratchpad: `audit/` berisi `raw/`, `site/shots/`, dan `chk/`.
+
+### 2. Potret semua menu
+
+Salin `scripts/capture.cjs` ke folder kerja, lalu tulis `config.json` (format ada di kepala skrip).
+Isinya: semua route menu, halaman detail lewat `clickFirst`, 1–2 halaman mode gelap, dan 2 halaman HP.
+Sertakan juga halaman login.
+
+```bash
+docker run --rm --network <jaringan-app> -v "$PWD":/w -e NODE_PATH=/app/node_modules \
+  -e AUDIT_EMAIL="$EMAIL" -e AUDIT_PASSWORD="$PASS" <image-playwright> node /w/capture.cjs /w/config.json
+```
+
+Skrip itu juga melaporkan `HORIZONTAL OVERFLOW`, yang langsung jadi temuan. Kalau ada halaman yang
+`fail`, perbaiki config-nya lalu jalankan ulang.
+
+### 3. Kompres ke JPG
+
+```bash
+docker run --rm --network none --user "$(id -u):$(id -g)" -v "$PWD":/w -w /w --entrypoint sh \
+  jrottenberg/ffmpeg:7.1-alpine -c 'for f in raw/*.png; do n=$(basename "$f" .png);
+  case "$n" in *-full) continue;; esac;
+  ffmpeg -loglevel error -y -i "$f" -vf "scale=min(1280\,iw):-1" -q:v 4 "site/shots/$n.jpg"; done'
+```
+
+Total sebaiknya di bawah ±3 MB (sekitar 60–250 KB per gambar).
+
+### 4. Nilai setiap screenshot
+
+Buka **setiap** gambar dengan tool Read. Untuk halaman panjang, lihat juga versi `-full`. Kerjakan
+dengan daftar di [references/heuristik.md](references/heuristik.md):
+
+1. Mulai dari pola lintas halaman G1–G8.
+2. Untuk setiap halaman, catat 3–8 temuan, masing-masing dengan severity, kalimat yang mengutip label
+   asli, usulan konkret, dan koordinat pin (% x/y).
+3. Catat juga 1–3 hal yang sudah bagus dan skor 1–10.
+4. Keluhan spesifik dari Fikri (mis. "judul di header dan di halaman dobel") wajib dibahas tuntas di
+   bagian Ringkasan, lengkap dengan rekomendasi yang tegas.
+
+Kirim update satu baris ke Fikri setelah selesai memotret dan setelah selesai menilai.
+
+### 5. Susun artifact
+
+Salin `assets/contoh-audit-ruang-edit.html` ke `site/audit-<nama-app>.html`, lalu ganti isinya:
+
+| Bagian | Yang diganti |
+|---|---|
+| `<title>`, `.bar` | nama aplikasi, tanggal, build |
+| `:root` + dua blok dark | token aplikasi yang diaudit (warna, font, radius), agar mockup terasa seperti produk aslinya; link Google Fonts disesuaikan |
+| Hero ringkasan | verdict satu kalimat, paragraf jujur, daftar "yang sudah bagus" |
+| `WIRES` | perbandingan Sekarang/Usulan untuk keluhan utama Fikri |
+| `PAGES` | semua halaman: `id, name, group, shot, score, sub, f[], good[]`, plus opsional `mock`, `tall` (screenshot HP panjang), `phone`, `extra[]` |
+| `GLOBAL` | pola G1–G8 yang memang ditemukan, dengan `page` contoh dan jumlah halaman |
+| `MOCKS` | 3–5 mockup untuk halaman paling penting/terburuk; pakai helper `shell(active, title, toolbar, body)` dan perbarui `NAV` |
+| `PRIO` | 3 tahap: cepat dan berdampak besar → menengah → besar, masing-masing dengan perkiraan waktu |
+| catatan `.rule-note` | aturan proyek yang memengaruhi usulan |
+
+Mockup memakai data nyata dari screenshot (caption, angka, tanggal). Baris tambahan ditandai
+`<span class="ex">contoh</span>`. Setiap mockup punya daftar "Apa yang berubah" dan menyebut temuan mana
+yang ditutupnya.
+
+### 6. Cek sekali, lalu publish
+
+```bash
+docker run --rm --network none -v "$PWD":/w -e NODE_PATH=/app/node_modules <image-playwright> \
+  node /w/check-artifact.cjs /w/site/audit-<nama>.html '#ringkasan' '#halaman-<id>' '#mockup-<id>'
+```
+
+Lihat gambar di `chk/`. Lakukan satu putaran perbaikan, lalu publish. Biasanya yang perlu diperbaiki:
+
+- mockup terpotong;
+- chip yang meluber;
+- semua view tampil sekaligus karena aturan `[hidden]` hilang.
+
+Publish dengan tool Artifact:
+
+- `file_path` diisi file HTML-nya, dan `icon: "checklist"`.
+- `files` memetakan `"shots/<nama>.jpg"` ke file JPG-nya.
+- Sebelum publish ulang ke URL yang sama, panggil Artifact `read` dulu bila artifact itu bukan dari
+  sesi ini.
+
+### 7. Laporkan ke Fikri
+
+- link artifact;
+- skor total dan 3–4 temuan terbesar beserta angkanya;
+- rekomendasi tegas untuk keluhan Fikri;
+- pernyataan bahwa kode aplikasi tidak diubah;
+- hal yang belum terverifikasi;
+- tawaran mengerjakan Tahap 1.

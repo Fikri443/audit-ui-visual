@@ -1,0 +1,1344 @@
+<title>Audit UI Ruang Edit Konten</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky review bar, then one view at a time (ringkasan / halaman / mockup / prioritas).
+   Palette = the app's own Studio Terang tokens, so the mockups read as the real product. */
+:root {
+  --bg: #F3F5F8; --surface: #FFFFFF; --surface-2: #F6F8FA; --ink: #121B24; --muted: #536371;
+  --line: #E1E6EB; --line-strong: #7A8896; --on-ink: #EDF0F3;
+  --accent: #C27812; --accent-ink: #8A5000; --accent-soft: #FBEBD3;
+  --good: #2C7647; --good-soft: #E0F1E6; --warn: #8A570B; --warn-soft: #F8ECD6; --bad: #B4382F; --bad-soft: #F8E1DE;
+  --s-kritis: #B4382F; --s-kritis-soft: #F8E1DE; --s-tinggi: #A86108; --s-tinggi-soft: #FBEBD3;
+  --s-sedang: #2F5F9E; --s-sedang-soft: #E2ECF8; --s-kecil: #5E6E7C; --s-kecil-soft: #EAEEF2;
+  --reels: #1B7F72; --carousel: #3559C7; --foto: #B0396E;
+  --pin-ring: #FFFFFF; --shadow: 0 1px 2px rgb(18 27 36 / .06), 0 4px 14px rgb(18 27 36 / .06);
+  --shadow-pop: 0 18px 50px rgb(18 27 36 / .22);
+  --font-display: "Familjen Grotesk", "Helvetica Neue", Arial, sans-serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --r: 8px; --r-md: 14px; --r-lg: 18px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0E141A; --surface: #151D25; --surface-2: #1B252F; --ink: #E3EAF0; --muted: #97A7B5;
+  --line: #2B3844; --line-strong: #66778A; --on-ink: #0E141A;
+  --accent: #F2A33A; --accent-ink: #F5BB68; --accent-soft: #3A2A12;
+  --good: #62C48A; --good-soft: #163323; --warn: #E5AB4E; --warn-soft: #3A2A10; --bad: #F07E74; --bad-soft: #3D1A17;
+  --s-kritis: #F07E74; --s-kritis-soft: #3D1A17; --s-tinggi: #F2A33A; --s-tinggi-soft: #3A2A12;
+  --s-sedang: #82AEEA; --s-sedang-soft: #18283D; --s-kecil: #A3B2BF; --s-kecil-soft: #222D38;
+  --reels: #4CC2B0; --carousel: #7D9BF2; --foto: #E07AAA; --pin-ring: #0E141A;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3); --shadow-pop: 0 18px 50px rgb(0 0 0 / .5); color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0E141A; --surface: #151D25; --surface-2: #1B252F; --ink: #E3EAF0; --muted: #97A7B5;
+  --line: #2B3844; --line-strong: #66778A; --on-ink: #0E141A;
+  --accent: #F2A33A; --accent-ink: #F5BB68; --accent-soft: #3A2A12;
+  --good: #62C48A; --good-soft: #163323; --warn: #E5AB4E; --warn-soft: #3A2A10; --bad: #F07E74; --bad-soft: #3D1A17;
+  --s-kritis: #F07E74; --s-kritis-soft: #3D1A17; --s-tinggi: #F2A33A; --s-tinggi-soft: #3A2A12;
+  --s-sedang: #82AEEA; --s-sedang-soft: #18283D; --s-kecil: #A3B2BF; --s-kecil-soft: #222D38;
+  --reels: #4CC2B0; --carousel: #7D9BF2; --foto: #E07AAA; --pin-ring: #0E141A;
+  --shadow: 0 1px 2px rgb(0 0 0 / .3); --shadow-pop: 0 18px 50px rgb(0 0 0 / .5); color-scheme: dark; }
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+.wire-row { align-items: start; }
+body { background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.55; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--surface); }
+h1, h2, h3, h4 { font-family: var(--font-display); text-wrap: balance; margin: 0; line-height: 1.2; }
+p { margin: 0; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* review bar */
+.bar { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: var(--surface); border-bottom: 1px solid var(--line);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.bar-in { max-width: 1320px; margin: 0 auto; display: flex; align-items: center; gap: 20px; min-height: 60px; flex-wrap: wrap; padding-block: 8px; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 30px; height: 30px; border-radius: 9px; background: var(--ink); display: grid; place-items: center; flex: none; }
+.logo i { width: 12px; height: 14px; border-radius: 3px; background: linear-gradient(90deg, var(--reels) 0 33%, var(--carousel) 33% 66%, var(--foto) 66%); }
+.brand b { font-family: var(--font-display); font-size: 16px; }
+.brand span { color: var(--muted); font-size: 13px; }
+.tabs { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.tab { border: 0; background: none; padding: 8px 12px; border-radius: var(--r); font-weight: 600; font-size: 14px; color: var(--muted); cursor: pointer; }
+.tab:hover { background: var(--surface-2); color: var(--ink); }
+.tab[aria-current="page"] { background: var(--accent-soft); color: var(--accent-ink); }
+
+.wrap { max-width: 1320px; margin: 0 auto; padding-block: 28px 64px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.view { display: grid; gap: 28px; }
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.lead { font-size: 17px; max-width: 68ch; color: var(--ink); }
+.muted { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-md); }
+.btn { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 0 14px; border-radius: var(--r); border: 1px solid var(--line-strong); background: var(--surface); font-weight: 600; font-size: 14px; cursor: pointer; white-space: nowrap; }
+.btn:hover { border-color: var(--ink); }
+.btn.primary { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.linkish { border: 0; background: none; padding: 0; color: var(--accent-ink); font-weight: 600; cursor: pointer; }
+.linkish:hover { text-decoration: underline; }
+
+/* severity */
+.sev { display: inline-flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 999px; white-space: nowrap; }
+.sev::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.sev.kritis { color: var(--s-kritis); background: var(--s-kritis-soft); }
+.sev.tinggi { color: var(--s-tinggi); background: var(--s-tinggi-soft); }
+.sev.sedang { color: var(--s-sedang); background: var(--s-sedang-soft); }
+.sev.kecil { color: var(--s-kecil); background: var(--s-kecil-soft); }
+
+/* ---------- ringkasan ---------- */
+.hero { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 28px; align-items: start; }
+.hero h1 { font-size: clamp(28px, 4vw, 40px); margin-top: 6px; }
+.hero .lead { margin-top: 14px; }
+.verdict { padding: 22px; display: grid; gap: 16px; }
+.score { display: flex; align-items: baseline; gap: 6px; }
+.score b { font-family: var(--font-display); font-size: 56px; line-height: 1; }
+.score span { font-size: 18px; color: var(--muted); }
+.meter { height: 8px; border-radius: 99px; background: var(--surface-2); overflow: hidden; border: 1px solid var(--line); }
+.meter i { display: block; height: 100%; background: var(--accent); border-radius: 99px; }
+.sevcount { display: flex; gap: 8px; flex-wrap: wrap; }
+.goodlist { margin: 0; padding-left: 18px; display: grid; gap: 6px; }
+
+.compare { padding: 22px; display: grid; gap: 18px; }
+.compare-head { display: flex; justify-content: space-between; gap: 16px; align-items: end; flex-wrap: wrap; }
+.seg { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--r); overflow: hidden; }
+.seg button { border: 0; background: var(--surface); padding: 7px 14px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.seg button + button { border-left: 1px solid var(--line-strong); }
+.seg button[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); }
+.wire-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.wire { border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--bg); display: grid; grid-template-columns: 44px minmax(0, 1fr); min-height: 200px; }
+.wire .ws { background: var(--surface); border-right: 1px solid var(--line); display: grid; align-content: start; gap: 6px; padding: 10px 8px; }
+.wire .ws i { height: 6px; border-radius: 3px; background: var(--line); }
+.wire .ws i.on { background: var(--accent); }
+.wire .wm { display: grid; grid-template-rows: auto 1fr; min-width: 0; }
+.wire .wh { background: var(--surface); border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 9px 10px; font-family: var(--font-display); font-weight: 700; font-size: 14px; min-width: 0; }
+.wire .wh .sr { margin-left: auto; width: 60px; height: 14px; border-radius: 7px; background: var(--surface-2); border: 1px solid var(--line); flex: none; }
+.wire .wc { padding: 10px; display: grid; gap: 7px; align-content: start; }
+.wire .ey { font-family: var(--font-mono); font-size: 8px; letter-spacing: .1em; color: var(--muted); text-transform: uppercase; }
+.wire .h1 { font-family: var(--font-display); font-weight: 700; font-size: 17px; }
+.wire .tb { display: flex; gap: 4px; flex-wrap: wrap; }
+.wire .tb i { height: 16px; width: 46px; border-radius: 8px; background: var(--surface); border: 1px solid var(--line-strong); }
+.wire .tb i.p { margin-left: auto; background: var(--ink); border-color: var(--ink); width: 54px; }
+.wire .blk { height: 34px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); }
+.wire .blk.t { height: 60px; }
+.wire .crumb { color: var(--muted); font-weight: 500; }
+.dup { outline: 2px dashed var(--s-kritis); outline-offset: 2px; border-radius: 4px; }
+.wire-cap { font-size: 13px; color: var(--muted); margin-top: 8px; }
+.wire-wrap { min-width: 0; }
+
+.g-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 14px; }
+.g { padding: 16px 18px; display: grid; gap: 8px; align-content: start; text-align: left; cursor: pointer; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-md); }
+.g:hover { border-color: var(--line-strong); box-shadow: var(--shadow); }
+.g h3 { font-size: 16px; }
+.g p { font-size: 14px; color: var(--muted); }
+.g .meta { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.g-code { font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.section-head { display: grid; gap: 4px; }
+.section-head h2 { font-size: 22px; }
+
+/* ---------- per halaman ---------- */
+.pages { display: grid; grid-template-columns: 236px minmax(0, 1fr); gap: 24px; align-items: start; }
+.plist { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 76px); display: grid; gap: 2px; max-height: calc(100vh - 100px); overflow-y: auto; padding-right: 4px; }
+.plist .grp { font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); padding: 12px 10px 4px; }
+.pitem { display: flex; align-items: center; gap: 8px; border: 0; background: none; text-align: left; padding: 7px 10px; border-radius: var(--r); cursor: pointer; font-size: 14px; }
+.pitem:hover { background: var(--surface); }
+.pitem[aria-current="true"] { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.pitem .sc { margin-left: auto; font-size: 12px; font-weight: 700; min-width: 34px; text-align: center; padding: 1px 6px; border-radius: 99px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); }
+.pitem .sc.lo { color: var(--s-kritis); border-color: transparent; background: var(--s-kritis-soft); }
+.pitem .sc.mid { color: var(--s-tinggi); border-color: transparent; background: var(--s-tinggi-soft); }
+.pitem .sc.hi { color: var(--good); border-color: transparent; background: var(--good-soft); }
+.psel { display: none; }
+.pdetail { display: grid; gap: 18px; min-width: 0; }
+.phead { display: flex; gap: 16px; align-items: end; justify-content: space-between; flex-wrap: wrap; }
+.phead h2 { font-size: 26px; }
+.phead .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+.pscore { display: flex; align-items: baseline; gap: 4px; font-family: var(--font-display); }
+.pscore b { font-size: 34px; }
+.pbody { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(300px, 1fr); gap: 18px; align-items: start; }
+.shotbox { padding: 10px; display: grid; gap: 8px; min-width: 0; }
+.shot { position: relative; border-radius: 8px; overflow: hidden; border: 1px solid var(--line); background: var(--surface-2); }
+.shot img { display: block; width: 100%; height: auto; }
+.shot.tall { max-height: 720px; overflow-y: auto; width: 100%; max-width: 360px; margin: 0 auto; }
+.shot.tall .pinlayer { position: relative; }
+.shot.phone { max-width: 360px; margin: 0 auto; width: 100%; }
+.pin { position: absolute; transform: translate(-50%, -50%); width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--pin-ring); font-size: 12px; font-weight: 700; display: grid; place-items: center; cursor: pointer; color: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / .3); padding: 0; transition: transform .15s; }
+.pin.kritis { background: #B4382F; } .pin.tinggi { background: #A86108; } .pin.sedang { background: #2F5F9E; } .pin.kecil { background: #5E6E7C; }
+.pin.on, .pin:hover { transform: translate(-50%, -50%) scale(1.25); z-index: 3; }
+.pin.on { box-shadow: 0 0 0 5px rgb(194 120 18 / .45), 0 2px 6px rgb(0 0 0 / .3); }
+.shot-tools { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.flist { display: grid; gap: 8px; }
+.f { padding: 12px 14px; display: grid; grid-template-columns: 26px minmax(0, 1fr); gap: 4px 10px; border: 1px solid var(--line); background: var(--surface); border-radius: var(--r-md); text-align: left; cursor: pointer; width: 100%; }
+.f:hover { border-color: var(--line-strong); }
+.f.on { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.f .n { width: 22px; height: 22px; border-radius: 50%; font-size: 12px; font-weight: 700; display: grid; place-items: center; color: #fff; margin-top: 1px; }
+.f .n.kritis { background: #B4382F; } .f .n.tinggi { background: #A86108; } .f .n.sedang { background: #2F5F9E; } .f .n.kecil { background: #5E6E7C; }
+.f .ft { font-weight: 600; font-size: 15px; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
+.f .fd { grid-column: 2; font-size: 14px; color: var(--muted); }
+.f .fx { grid-column: 2; font-size: 14px; display: none; padding: 8px 10px; border-radius: var(--r); background: var(--good-soft); color: var(--ink); }
+.f .fx b { color: var(--good); }
+.f.on .fx { display: block; }
+.good-box { padding: 14px 16px; display: grid; gap: 6px; }
+.good-box h3 { font-size: 15px; color: var(--good); }
+.good-box ul { margin: 0; padding-left: 18px; font-size: 14px; display: grid; gap: 4px; }
+.extra { display: grid; gap: 8px; }
+
+/* ---------- mockup ---------- */
+.mtabs { display: flex; gap: 8px; flex-wrap: wrap; }
+.mtab { border: 1px solid var(--line-strong); background: var(--surface); border-radius: 99px; padding: 7px 14px; font-weight: 600; font-size: 14px; cursor: pointer; }
+.mtab[aria-pressed="true"] { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.mock-layout { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.changes { padding: 16px 18px; display: grid; gap: 12px; }
+.changes h3 { font-size: 16px; }
+.changes ol { margin: 0; padding-left: 20px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 10px 28px; font-size: 14px; }
+.changes .fixes { font-size: 13px; color: var(--muted); }
+.frame { border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; background: var(--surface); box-shadow: var(--shadow); min-width: 0; }
+.frame-top { display: flex; align-items: center; gap: 6px; padding: 9px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+.frame-top i { width: 9px; height: 9px; border-radius: 50%; background: var(--line-strong); opacity: .5; }
+.frame-top span { margin-left: 10px; font-family: var(--font-mono); font-size: 12px; color: var(--muted); }
+.scroll-x { overflow-x: auto; }
+
+/* the app mockup */
+.app { display: grid; grid-template-columns: 216px minmax(0, 1fr); min-width: 1040px; background: var(--bg); font-size: 13.5px; }
+.app aside { background: var(--surface); border-right: 1px solid var(--line); padding: 14px 12px; display: grid; align-content: start; gap: 12px; }
+.a-brand { display: flex; align-items: center; gap: 9px; }
+.a-brand b { font-family: var(--font-display); font-size: 14px; display: block; line-height: 1.1; }
+.a-brand small { font-size: 10.5px; color: var(--muted); }
+.a-brand .col { margin-left: auto; width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--line); display: grid; place-items: center; color: var(--muted); font-size: 11px; }
+.a-ws { display: flex; align-items: center; gap: 9px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 12px; }
+.a-ws .av { width: 30px; height: 30px; border-radius: 8px; background: linear-gradient(135deg, #1D3557, #2E4F8A); color: #fff; font-size: 11px; font-weight: 700; display: grid; place-items: center; flex: none; }
+.a-ws b { font-size: 13px; display: block; line-height: 1.15; }
+.a-ws small { font-size: 11px; color: var(--muted); }
+.a-ws .chev { margin-left: auto; color: var(--muted); }
+.a-nav { display: grid; gap: 1px; }
+.a-nav .g2 { font-size: 10.5px; font-weight: 600; color: var(--muted); padding: 8px 8px 3px; }
+.a-nav a { display: flex; align-items: center; gap: 9px; padding: 6px 8px; border-radius: 7px; color: var(--ink); text-decoration: none; font-size: 13px; }
+.a-nav a svg { width: 15px; height: 15px; color: var(--muted); flex: none; }
+.a-nav a.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.a-nav a.on svg { color: var(--accent-ink); }
+.a-nav a .ct { margin-left: auto; font-size: 11px; color: var(--muted); }
+.a-main { display: grid; grid-template-rows: auto auto 1fr; min-width: 0; }
+.a-head { height: 56px; display: flex; align-items: center; gap: 14px; padding: 0 22px; background: var(--surface); border-bottom: 1px solid var(--line); }
+.a-head h1 { font-size: 19px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+.a-head h1 .cr { color: var(--muted); font-weight: 500; }
+.a-head h1 .cr2 { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 380px; }
+.a-search { margin-left: auto; width: 270px; height: 34px; border-radius: 9px; background: var(--surface-2); border: 1px solid var(--line); display: flex; align-items: center; gap: 8px; padding: 0 10px; color: var(--muted); font-size: 13px; }
+.a-search kbd { margin-left: auto; font-family: var(--font-mono); font-size: 10.5px; border: 1px solid var(--line); border-radius: 4px; padding: 0 5px; background: var(--surface); }
+.a-bell { width: 34px; height: 34px; border-radius: 9px; display: grid; place-items: center; color: var(--muted); position: relative; }
+.a-bell::after { content: ""; position: absolute; top: 8px; right: 9px; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+.a-user { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.a-user .ua { width: 32px; height: 32px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-weight: 700; font-size: 12px; }
+.a-tool { display: flex; align-items: center; gap: 8px; padding: 14px 22px 0; flex-wrap: wrap; }
+.chip { display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 11px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); font-size: 13px; white-space: nowrap; }
+.chip small { color: var(--muted); }
+.chip .cv { font-weight: 600; }
+.chip.ghost { border-style: dashed; color: var(--muted); }
+.a-tool .sp { flex: 1; }
+.live { font-size: 12px; color: var(--muted); display: inline-flex; align-items: center; gap: 6px; }
+.live::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+.a-btn { height: 34px; padding: 0 13px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface); font-weight: 600; font-size: 13px; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.a-btn.p { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.a-btn.sm { height: 28px; padding: 0 10px; font-size: 12.5px; }
+.a-body { padding: 14px 22px 22px; display: grid; gap: 14px; align-content: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; min-width: 0; }
+.panel h2 { font-size: 15px; display: flex; align-items: center; gap: 8px; }
+.panel h2 .hint { font-family: var(--font-body); font-size: 12px; font-weight: 400; color: var(--muted); }
+.panel h2 .act { margin-left: auto; font-size: 12.5px; color: var(--accent-ink); font-weight: 600; }
+.kpis { display: grid; grid-template-columns: 1.35fr repeat(4, 1fr); gap: 10px; }
+.kpi { border: 1px solid var(--line); border-radius: 12px; padding: 12px 13px; display: grid; gap: 3px; background: var(--surface); }
+.kpi .kl { font-size: 12px; color: var(--muted); display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.kpi .kv { font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.kpi .kd { font-size: 12px; color: var(--muted); }
+.kpi .kd.up { color: var(--good); }
+.kpi svg { width: 100%; height: 26px; margin-top: 4px; }
+.kpi.hero { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+.kpi.hero .kl, .kpi.hero .kd { color: color-mix(in srgb, var(--on-ink) 70%, transparent); }
+.tag { font-size: 10.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent-ink); }
+.kpi.hero .tag { background: color-mix(in srgb, var(--on-ink) 16%, transparent); color: var(--on-ink); }
+.note { display: flex; gap: 10px; align-items: center; padding: 9px 12px; border-radius: 10px; background: var(--surface-2); border: 1px solid var(--line); font-size: 12.5px; color: var(--muted); }
+.note b { color: var(--ink); font-weight: 600; }
+.note .x { margin-left: auto; color: var(--accent-ink); font-weight: 600; white-space: nowrap; }
+.two { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 14px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.ax { fill: var(--muted); font-size: 10px; font-family: var(--font-body); }
+.gridl { stroke: var(--line); stroke-width: 1; }
+.bar-r { fill: var(--accent); }
+.bar-o { fill: var(--accent); opacity: .55; }
+.medl { stroke: var(--ink); stroke-dasharray: 4 3; stroke-width: 1.2; }
+.lbl { fill: var(--ink); font-size: 10.5px; font-weight: 600; font-family: var(--font-body); }
+.brk { fill: var(--surface); }
+.fmt { display: grid; gap: 10px; margin-top: 10px; }
+.fmt-row { display: grid; grid-template-columns: 70px minmax(0, 1fr) 64px; gap: 10px; align-items: center; font-size: 12.5px; }
+.fmt-row .tr { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+.fmt-row .tr i { display: block; height: 100%; border-radius: 5px; }
+.fmt-row .v { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.fmt-row .v small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+.small-n { font-size: 11px; color: var(--warn); }
+.toplist { display: grid; margin-top: 8px; }
+.trow { display: grid; grid-template-columns: 18px 36px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 7px 0; border-top: 1px solid var(--line); }
+.trow:first-child { border-top: 0; }
+.trow .rk { font-weight: 700; color: var(--accent-ink); font-size: 12px; }
+.thumb { width: 36px; height: 46px; border-radius: 6px; position: relative; overflow: hidden; flex: none; }
+.thumb::after { content: ""; position: absolute; left: 50%; top: 50%; transform: translate(-40%, -50%); border-left: 8px solid rgb(255 255 255 / .9); border-top: 5px solid transparent; border-bottom: 5px solid transparent; }
+.th1 { background: linear-gradient(160deg, #F2B66B, #B0396E); } .th2 { background: linear-gradient(160deg, #7FB8E8, #3559C7); }
+.th3 { background: linear-gradient(160deg, #8ED1C2, #1B7F72); } .th4 { background: linear-gradient(160deg, #F5D489, #C27812); }
+.th5 { background: linear-gradient(160deg, #C9B6F0, #6B4FBF); } .th6 { background: linear-gradient(160deg, #F4A49A, #B4382F); }
+.trow .cap { min-width: 0; }
+.trow .cap b { font-weight: 500; display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.trow .cap small { color: var(--muted); font-size: 11.5px; }
+.trow .val { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; font-size: 13px; }
+.trow .val small { display: block; color: var(--muted); font-weight: 400; font-size: 11px; }
+.fpill { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--muted); }
+.fpill::before { content: ""; width: 7px; height: 7px; border-radius: 2px; background: var(--reels); }
+.fpill.c::before { background: var(--carousel); }
+
+/* table mockup */
+.tbl { width: 100%; border-collapse: collapse; font-size: 13px; }
+.tbl th { font-size: 11.5px; font-weight: 600; color: var(--muted); text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); background: var(--surface-2); white-space: nowrap; }
+.tbl td { padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.tbl tr:last-child td { border-bottom: 0; }
+.tbl tbody tr:hover { background: var(--surface-2); }
+.tbl .r { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl .dt { white-space: nowrap; color: var(--muted); font-variant-numeric: tabular-nums; }
+.cellcap { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.cellcap .thumb { width: 30px; height: 38px; }
+.cellcap span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 380px; }
+.cellcap em { font-style: normal; color: var(--muted); }
+.erbar { display: inline-grid; grid-template-columns: 54px auto; gap: 8px; align-items: center; justify-content: end; }
+.erbar i { height: 6px; border-radius: 3px; background: var(--surface-2); position: relative; overflow: hidden; }
+.erbar i b { position: absolute; inset: 0 auto 0 0; background: var(--accent); border-radius: 3px; }
+.mult { font-size: 11px; font-weight: 700; color: var(--accent-ink); background: var(--accent-soft); padding: 1px 6px; border-radius: 99px; }
+.panel.flush { padding: 0; overflow: hidden; }
+.panel-foot { padding: 9px 12px; font-size: 12px; color: var(--muted); border-top: 1px solid var(--line); background: var(--surface-2); display: flex; gap: 10px; flex-wrap: wrap; }
+
+/* akun mockup */
+.st { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 99px; white-space: nowrap; }
+.st::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
+.st.ok { color: var(--good); background: var(--good-soft); }
+.st.wr { color: var(--warn); background: var(--warn-soft); }
+.st.no { color: var(--muted); background: var(--surface-2); }
+.acc { display: flex; align-items: center; gap: 10px; }
+.acc .av { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-weight: 700; font-size: 11px; flex: none; }
+.acc b { display: block; font-weight: 600; }
+.acc small { color: var(--muted); font-size: 11.5px; }
+.via { display: block; color: var(--muted); font-size: 11.5px; margin-top: 2px; }
+.tg { width: 32px; height: 18px; border-radius: 9px; background: var(--line-strong); position: relative; display: inline-block; vertical-align: middle; }
+.tg::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--surface); }
+.tg.on { background: var(--good); }
+.tg.on::after { left: 16px; }
+.ex { font-size: 10px; font-weight: 700; color: var(--muted); border: 1px dashed var(--line-strong); border-radius: 4px; padding: 0 4px; margin-left: 6px; }
+.dots { color: var(--muted); font-weight: 700; letter-spacing: 1px; padding: 0 4px; }
+.th-i { display: inline-grid; place-items: center; width: 14px; height: 14px; border-radius: 50%; border: 1px solid var(--line-strong); font-size: 9px; font-weight: 700; margin-left: 4px; color: var(--muted); }
+.segm { display: inline-flex; border: 1px solid var(--line-strong); border-radius: 8px; overflow: hidden; height: 32px; }
+.segm span { padding: 0 11px; display: grid; place-items: center; font-size: 13px; }
+.segm span + span { border-left: 1px solid var(--line-strong); }
+.segm span.on { background: var(--ink); color: var(--on-ink); font-weight: 600; }
+.mini-stats { display: flex; gap: 18px; font-size: 12.5px; color: var(--muted); }
+.mini-stats b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* detail konten mockup */
+.dhero { display: grid; grid-template-columns: 132px minmax(0, 1fr); gap: 18px; }
+.dthumb { width: 132px; height: 200px; border-radius: 12px; }
+.dthumb::after { border-left-width: 16px; border-top-width: 10px; border-bottom-width: 10px; }
+.dmeta { display: flex; gap: 12px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--muted); }
+.dcap { font-size: 16px; font-weight: 500; margin: 8px 0 14px; max-width: 60ch; }
+.dcap em { font-style: normal; color: var(--muted); }
+.dstrip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.dstrip .kpi .kv { font-size: 22px; }
+.empty { display: flex; gap: 14px; align-items: center; padding: 14px 16px; border: 1px dashed var(--line-strong); border-radius: 12px; }
+.empty .ic { width: 38px; height: 38px; border-radius: 10px; background: var(--accent-soft); color: var(--accent-ink); display: grid; place-items: center; flex: none; }
+.empty b { display: block; }
+.empty p { font-size: 12.5px; color: var(--muted); }
+.empty .a-btn { margin-left: auto; }
+.tl { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; margin-top: 12px; position: relative; }
+.tl::before { content: ""; position: absolute; left: 12%; right: 12%; top: 9px; height: 2px; background: var(--line); }
+.tl div { text-align: center; position: relative; font-size: 12px; color: var(--muted); }
+.tl div i { width: 20px; height: 20px; border-radius: 50%; display: block; margin: 0 auto 6px; background: var(--surface); border: 2px dashed var(--line-strong); }
+.tl div b { display: block; color: var(--ink); font-size: 12.5px; }
+.field { display: grid; gap: 5px; font-size: 12.5px; font-weight: 600; }
+.field span { height: 34px; border: 1px solid var(--line-strong); border-radius: 8px; display: flex; align-items: center; padding: 0 10px; gap: 6px; font-weight: 400; color: var(--muted); }
+.ptag { background: var(--surface-2); border: 1px solid var(--line); border-radius: 99px; padding: 1px 8px; font-size: 12px; color: var(--ink); }
+
+/* phone mockup */
+.phones { display: flex; gap: 28px; flex-wrap: wrap; justify-content: center; padding: 22px; background: var(--surface-2); }
+.phone { width: 330px; max-width: 100%; border: 10px solid var(--ink); border-radius: 38px; background: var(--bg); overflow: hidden; display: grid; grid-template-rows: auto auto 1fr auto; height: 680px; box-shadow: var(--shadow-pop); }
+.ph-top { background: var(--surface); display: flex; align-items: center; gap: 10px; padding: 14px 14px 10px; border-bottom: 1px solid var(--line); }
+.ph-top h1 { font-size: 18px; }
+.ph-top .ic { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; color: var(--muted); border: 1px solid var(--line); }
+.ph-top .ua { width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-weight: 700; font-size: 11px; }
+.ph-top .sp { flex: 1; }
+.ph-chips { display: flex; gap: 6px; padding: 10px 14px; overflow-x: auto; background: var(--surface); border-bottom: 1px solid var(--line); }
+.ph-chips .chip { height: 28px; font-size: 12px; flex: none; }
+.ph-body { overflow-y: auto; padding: 12px 14px; display: grid; gap: 10px; align-content: start; font-size: 12.5px; }
+.ph-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.ph-kpis .kpi { padding: 10px; }
+.ph-kpis .kpi .kv { font-size: 20px; }
+.ph-kpis .kpi.hero { grid-column: span 2; }
+.ph-nav { display: grid; grid-template-columns: repeat(5, 1fr); background: var(--surface); border-top: 1px solid var(--line); padding: 7px 4px 12px; }
+.ph-nav span { display: grid; justify-items: center; gap: 3px; font-size: 10.5px; color: var(--muted); }
+.ph-nav span svg { width: 18px; height: 18px; }
+.ph-nav span.on { color: var(--accent-ink); font-weight: 600; }
+.ph-cap { font-size: 13px; color: var(--muted); text-align: center; margin-top: 10px; max-width: 330px; }
+
+/* mockup additions (17 Nov) */
+.frame.mode-dark {
+  --bg: #0E141A; --surface: #151D25; --surface-2: #1B252F; --ink: #E3EAF0; --muted: #97A7B5;
+  --line: #2B3844; --line-strong: #66778A; --on-ink: #0E141A;
+  --accent: #F2A33A; --accent-ink: #F5BB68; --accent-soft: #3A2A12;
+  --good: #62C48A; --good-soft: #163323; --warn: #E5AB4E; --warn-soft: #3A2A10; --bad: #F07E74; --bad-soft: #3D1A17;
+  --reels: #4CC2B0; --carousel: #7D9BF2; --foto: #E07AAA; color-scheme: dark; color: var(--ink);
+}
+.mbar { display: flex; gap: 12px; align-items: start; justify-content: space-between; flex-wrap: wrap; }
+.mgroups { display: grid; gap: 8px; }
+.mgroup { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.mgroup > span { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); min-width: 64px; }
+.metaline { font-size: 12.5px; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 1px 8px; border-radius: 99px; background: var(--surface-2); border: 1px solid var(--line); color: var(--ink); white-space: nowrap; }
+.up { color: var(--good); font-weight: 600; } .down { color: var(--bad); font-weight: 600; }
+.cbx { width: 14px; height: 14px; border: 1.5px solid var(--line-strong); border-radius: 3px; display: inline-block; vertical-align: middle; }
+.two-r { display: grid; grid-template-columns: minmax(0, 1fr) 260px; gap: 14px; align-items: start; }
+.cmpcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cmpcard { border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; gap: 8px; background: var(--surface); }
+.cmpcard .big { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.hbar { height: 12px; border-radius: 6px; background: var(--surface-2); overflow: hidden; }
+.hbar i { display: block; height: 100%; border-radius: 6px; }
+.hatch { background: repeating-linear-gradient(45deg, var(--carousel) 0 3px, transparent 3px 6px); }
+.kv-list { display: grid; gap: 8px; font-size: 12.5px; }
+.kv-list div { display: flex; justify-content: space-between; gap: 10px; }
+.kv-list span { color: var(--muted); }
+.toc { display: grid; gap: 2px; font-size: 12.5px; }
+.toc a { padding: 5px 8px; border-radius: 6px; color: var(--ink); text-decoration: none; }
+.toc a.on { background: var(--accent-soft); color: var(--accent-ink); font-weight: 600; }
+.sec { display: grid; gap: 10px; }
+.sec h3 { font-size: 14px; }
+.kpi4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.minibars { display: flex; align-items: flex-end; gap: 6px; height: 70px; padding-top: 6px; }
+.minibars i { flex: 1; background: var(--accent); border-radius: 3px 3px 0 0; opacity: .8; }
+.tcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.tcard { border: 1px solid var(--line); border-radius: 12px; padding: 14px; background: var(--surface); display: grid; gap: 8px; align-content: start; }
+.tcard.add { border-style: dashed; place-items: center; color: var(--muted); min-height: 150px; font-weight: 600; background: none; }
+.tcard h3 { font-size: 15px; }
+.chips { display: flex; gap: 4px; flex-wrap: wrap; }
+.secrow { display: grid; grid-template-columns: 18px 22px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+.secrow svg { width: 15px; height: 15px; color: var(--muted); }
+.secrow .no { font-weight: 700; color: var(--accent-ink); font-size: 12px; }
+.secrow b { display: block; font-weight: 600; font-size: 13px; }
+.secrow small { color: var(--muted); font-size: 11.5px; }
+.icb { display: inline-grid; place-items: center; width: 26px; height: 26px; border: 1px solid var(--line); border-radius: 6px; color: var(--muted); }
+.icb svg { width: 14px; height: 14px; }
+.prevpage { border: 1px solid var(--line); border-radius: 10px; background: var(--surface); padding: 12px; display: grid; gap: 7px; }
+.prevpage i { display: block; height: 8px; border-radius: 4px; background: var(--surface-2); border: 1px solid var(--line); }
+.prevpage i.h { height: 12px; width: 55%; background: var(--line); }
+.prevpage i.b { height: 34px; }
+.savebar { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 12px; background: var(--ink); color: var(--on-ink); font-size: 13px; }
+.savebar .sp { flex: 1; }
+.savebar .a-btn { border-color: transparent; }
+.stat4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.stat { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--surface); display: grid; gap: 2px; }
+.stat small { color: var(--muted); font-size: 11.5px; }
+.stat b { font-family: var(--font-display); font-size: 19px; }
+.feed { display: grid; }
+.feed > div { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--line); font-size: 12.5px; }
+.feed > div:first-child { border-top: 0; }
+.feed .when { color: var(--muted); font-variant-numeric: tabular-nums; }
+.bcards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.textarea { min-height: 64px; border: 1px solid var(--line-strong); border-radius: 8px; padding: 8px 10px; color: var(--muted); font-size: 12.5px; }
+.lock { display: inline-flex; align-items: center; gap: 4px; color: var(--muted); font-size: 12px; }
+.lock svg { width: 12px; height: 12px; }
+.loginstage { display: flex; gap: 28px; justify-content: center; align-items: center; flex-wrap: wrap; padding: 28px; background: var(--bg); min-height: 560px; }
+.lcard { width: 360px; max-width: 100%; background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 28px 24px; display: grid; gap: 14px; box-shadow: var(--shadow-pop); }
+.lcard .lb { display: flex; align-items: center; gap: 10px; }
+.lcard h1 { font-size: 22px; }
+.lcard .inp { height: 40px; border: 1px solid var(--line-strong); border-radius: 9px; display: flex; align-items: center; padding: 0 12px; color: var(--muted); font-size: 13px; }
+.lcard .inp svg { margin-left: auto; width: 16px; height: 16px; }
+.lcard .go { height: 40px; border-radius: 9px; background: var(--ink); color: var(--on-ink); display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.lphone { width: 300px; border: 10px solid var(--ink); border-radius: 36px; background: var(--bg); padding: 90px 16px; }
+.lphone .lcard { width: auto; box-shadow: none; padding: 22px 18px; }
+
+/* prioritas */
+.prio { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; align-items: start; }
+.pcol { padding: 18px; display: grid; gap: 12px; }
+.pcol h3 { font-size: 18px; }
+.pcol .when { font-size: 13px; color: var(--muted); }
+.task { display: grid; grid-template-columns: 20px minmax(0, 1fr); gap: 10px; padding: 10px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.task input { margin-top: 3px; width: 16px; height: 16px; accent-color: var(--accent); }
+.task label { cursor: pointer; display: grid; gap: 2px; }
+.task label small { color: var(--muted); font-size: 13px; }
+.task input:checked + label b { text-decoration: line-through; color: var(--muted); }
+.task.is-done label b { color: var(--muted); text-decoration: line-through; }
+.st-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 700; padding: 1px 8px; border-radius: 99px; margin-left: 6px; vertical-align: 1px; white-space: nowrap; }
+.st-pill.done { color: var(--good); background: var(--good-soft); }
+.st-pill.partial { color: var(--s-tinggi); background: var(--s-tinggi-soft); }
+.task .note { color: var(--ink); font-size: 13px; }
+.task label .st-pill { justify-self: start; margin-left: 0; }
+.rule-note { padding: 14px 16px; font-size: 14px; display: grid; gap: 4px; border-left: 3px solid var(--accent); }
+
+dialog.zoom { border: 0; padding: 0; background: transparent; max-width: min(1400px, 96vw); width: 96vw; }
+dialog.zoom::backdrop { background: rgb(10 14 18 / .78); }
+dialog.zoom img { width: 100%; height: auto; border-radius: 10px; display: block; }
+dialog.zoom button { position: absolute; top: 10px; right: 10px; }
+
+@media (max-width: 1100px) {
+  .pbody, .mock-layout { grid-template-columns: minmax(0, 1fr); }
+  .changes { position: static; }
+  .wire-row { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 860px) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .pages { grid-template-columns: minmax(0, 1fr); }
+  .plist { display: none; }
+  .psel { display: block; width: 100%; height: 42px; border-radius: var(--r); border: 1px solid var(--line-strong); background: var(--surface); padding: 0 10px; font: inherit; }
+  .prio { grid-template-columns: minmax(0, 1fr); }
+  .tabs { margin-left: 0; width: 100%; }
+  .tab { padding: 6px 10px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+
+<header class="bar">
+  <div class="bar-in">
+    <div class="brand"><div class="logo"><i></i></div><div><b>Audit UI · Ruang Edit Konten</b> <span>16 Nov 2026 · build lokal :15173</span></div></div>
+    <nav class="tabs" aria-label="Bagian audit">
+      <button class="tab" data-view="ringkasan">Ringkasan</button>
+      <button class="tab" data-view="halaman">Per halaman</button>
+      <button class="tab" data-view="mockup">Mockup usulan</button>
+      <button class="tab" data-view="prioritas">Prioritas</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- RINGKASAN -->
+  <section class="view" id="v-ringkasan">
+    <div class="hero">
+      <div>
+        <p class="eyebrow">Penilaian visual · 16 menu + login, HP, mode gelap</p>
+        <h1>Rapi di permukaan, tapi terlalu banyak bicara</h1>
+        <p class="lead">Fondasinya sudah benar: token warna konsisten, kontras lolos AA, mode gelap jalan, setiap grafik punya versi tabel. Masalahnya ada di struktur halaman. Setiap halaman mengulang judul, menulis cakupan data dua kali, menjelaskan rumus di atas tabel, dan memajang "tidak tersedia" di banyak tempat. Akibatnya angka yang penting tenggelam di antara teks bantu.</p>
+        <p class="lead" style="margin-top:10px">Temuan Fikri soal judul ganda benar, dan itu gejala dari pola yang lebih besar: <b>halaman belum punya satu tempat yang jelas untuk identitas, cakupan, dan aksi.</b></p>
+      </div>
+      <div class="card verdict">
+        <div>
+          <p class="eyebrow">Skor rata-rata</p>
+          <div class="score"><b class="num" id="avgScore">5,8</b><span>/ 10</span></div>
+        </div>
+        <div class="meter"><i id="avgMeter"></i></div>
+        <div class="sevcount" id="sevCount"></div>
+        <div>
+          <p class="eyebrow" style="margin-bottom:6px">Yang sudah bagus</p>
+          <ul class="goodlist">
+            <li>Sidebar terkelompok jelas dan bisa diperkecil, mirip LaunchOS.</li>
+            <li>Aksi utama selalu di kanan atas dengan gaya tombol yang sama.</li>
+            <li>Data jujur: grafik punya tabel, sampel kecil diberi arsiran.</li>
+            <li>Popup VNC sudah menyesuaikan status login.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="card compare">
+      <div class="compare-head">
+        <div class="section-head">
+          <p class="eyebrow">Masalah yang Fikri temukan</p>
+          <h2>Satu halaman, tiga judul</h2>
+          <p class="muted" style="max-width:70ch">Header menulis "Dasbor", lalu konten menulis baris cakupan dan "Dasbor" lagi. Di halaman detail lebih parah: header "Konten", eyebrow "@MKTGENZ · SEN, 16 NOV", judul "Detail konten". Pilih tampilan untuk membandingkan.</p>
+        </div>
+        <div class="seg" role="group" aria-label="Tampilan perbandingan">
+          <button id="cmpNow" aria-pressed="true">Sekarang</button>
+          <button id="cmpNew" aria-pressed="false">Usulan</button>
+        </div>
+      </div>
+      <div class="wire-row" id="wireRow"></div>
+      <p class="muted" style="font-size:14px" id="wireNote"></p>
+    </div>
+
+    <div class="section-head">
+      <p class="eyebrow">8 pola yang berulang di banyak halaman</p>
+      <h2>Akar masalah</h2>
+      <p class="muted">Klik kartu untuk membuka halaman contohnya.</p>
+    </div>
+    <div class="g-grid" id="globalGrid"></div>
+  </section>
+
+  <!-- PER HALAMAN -->
+  <section class="view" id="v-halaman" hidden>
+    <div class="pages">
+      <nav class="plist" id="plist" aria-label="Daftar halaman"></nav>
+      <div class="pdetail">
+        <label class="sr-only" for="psel" hidden>Pilih halaman</label>
+        <select id="psel" class="psel" aria-label="Pilih halaman"></select>
+        <div class="phead">
+          <div>
+            <p class="eyebrow" id="pGroup"></p>
+            <h2 id="pName"></h2>
+            <p class="sub" id="pSub"></p>
+          </div>
+          <div style="display:flex; gap:14px; align-items:center; flex-wrap:wrap">
+            <button class="btn" id="pMock" hidden>Lihat mockup usulan →</button>
+            <div class="pscore"><b class="num" id="pScore"></b><span class="muted">/10</span></div>
+          </div>
+        </div>
+        <div class="pbody">
+          <div class="card shotbox">
+            <div class="shot" id="shot"><div class="pinlayer" id="pinlayer"><img id="shotImg" alt=""></div></div>
+            <div class="shot-tools"><span>Klik nomor di gambar atau di daftar untuk melihat usulan perbaikannya.</span><button class="linkish" id="zoomBtn">Perbesar gambar</button></div>
+            <div class="extra" id="extra"></div>
+          </div>
+          <div style="display:grid; gap:12px; min-width:0">
+            <div class="flist" id="flist"></div>
+            <div class="card good-box" id="goodBox"><h3>Yang sudah bagus</h3><ul id="goodList"></ul></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- MOCKUP -->
+  <section class="view" id="v-mockup" hidden>
+    <div class="section-head">
+      <p class="eyebrow">Mockup usulan · Studio Terang, token yang sama dengan aplikasi</p>
+      <h2>Satu judul di header, cakupan dan aksi di satu baris</h2>
+      <p class="muted" style="max-width:76ch">Pola baru untuk semua halaman: <b>header</b> memegang judul (dan breadcrumb di halaman detail), <b>baris alat</b> memegang filter cakupan di kiri dan aksi di kanan, lalu <b>isi</b> langsung mulai. Angka memakai data @mktgenz yang nyata; baris bertanda <span class="ex" style="margin:0">contoh</span> hanya ilustrasi.</p>
+    </div>
+    <div class="mbar">
+      <div class="mgroups" id="mtabs" role="group" aria-label="Pilih mockup"></div>
+      <div class="seg" role="group" aria-label="Tema mockup"><button id="mLight" aria-pressed="true">Terang</button><button id="mDark" aria-pressed="false">Gelap</button></div>
+    </div>
+    <div class="mock-layout">
+      <div class="frame">
+        <div class="frame-top"><i></i><i></i><i></i><span id="mUrl"></span></div>
+        <div class="scroll-x" id="mStage"></div>
+      </div>
+      <aside class="card changes">
+        <h3>Apa yang berubah</h3>
+        <ol id="mChanges"></ol>
+        <p class="fixes" id="mFixes"></p>
+      </aside>
+    </div>
+  </section>
+
+  <!-- PRIORITAS -->
+  <section class="view" id="v-prioritas" hidden>
+    <div class="section-head">
+      <p class="eyebrow">Urutan kerja yang saya sarankan</p>
+      <h2>Mulai dari yang murah dan paling terasa</h2>
+      <p class="muted" style="max-width:72ch">Status per 17 Nov 2026 setelah implementasi semua mockup di aplikasi (test frontend 670/670 lulus). Item bertanda <b>Selesai</b> sudah dikerjakan; <b>Sebagian</b> menyebut apa yang belum. Centang item yang belum dikerjakan hanya tersimpan di browser ini.</p>
+      <div class="sevcount" id="prioCount"></div>
+    </div>
+    <div class="prio" id="prio"></div>
+    <div class="card rule-note">
+      <b>Aturan repo tetap dipatuhi</b>
+      <span class="muted">CLAUDE.md mewajibkan metrik yang tidak ada ditulis "tidak tersedia", tidak boleh diisi nol atau tebakan. Usulan di sini tidak menghapus informasi itu. Teksnya cukup ditulis sekali per halaman, lengkap dengan alasannya, alih-alih diulang di 7 kartu dan 2 kolom.</span>
+    </div>
+  </section>
+</main>
+
+<dialog class="zoom" id="zoom"><button class="btn" id="zoomClose">Tutup</button><img id="zoomImg" alt=""></dialog>
+
+<script>
+(() => {
+const SEV = { kritis: 'Kritis', tinggi: 'Tinggi', sedang: 'Sedang', kecil: 'Kecil' };
+const DUP = (x, y, extra) => ({ s: 'tinggi', t: 'Judul ganda di header dan konten', d: extra || 'Header sudah menulis nama halaman, lalu konten mengulangnya sebagai judul besar ditambah baris eyebrow. Mata pengguna membaca hal yang sama dua kali sebelum sampai ke isi.', fix: 'Hapus judul dan eyebrow di konten. Header jadi satu-satunya judul; konten langsung mulai dari baris filter dan aksi.', x, y });
+
+const PAGES = [
+ { id: 'dasbor', name: 'Dasbor', group: 'Analisis', shot: '01-dasbor.jpg', score: 5, mock: 'dasbor', sub: 'Halaman pertama yang dilihat tim marketing setiap pagi.',
+   f: [
+    DUP(22, 15.5),
+    { s: 'kritis', t: 'ER median 41,54% terlihat seperti salah hitung', d: 'Proxy (likes + komentar) ÷ followers dengan 130 pengikut membuat satu Reels viral bernilai 50.938%. Angkanya benar secara rumus, tapi orang awam akan menganggap aplikasinya rusak.', fix: 'Di atas 100%, tampilkan kelipatan pengikut ("509× pengikut") dan label "jangkauan melampaui pengikut". Untuk akun milik sendiri, pakai views sebagai penyebut begitu play count sudah tertangkap.', x: 26, y: 46 },
+    { s: 'tinggi', t: '7 dari 10 kartu KPI berisi "tidak tersedia"', d: 'Views, Reach, Shares, Saves kosong; Perubahan dan pembanding di kartu lain juga "tidak tersedia" dengan catatan [p] [o]. Hampir separuh panel adalah ketiadaan data.', fix: 'Tampilkan hanya 5 metrik yang ada. Satu baris catatan: "4 metrik belum tersedia karena @mktgenz akun Pribadi" dengan tautan cara membukanya.', x: 75, y: 72 },
+    { s: 'tinggi', t: 'Tren didominasi satu batang dengan sumbu 25.531,54%', d: 'Satu minggu viral membuat batang lain rata dengan nol. Grafik tidak lagi menunjukkan tren apa pun.', fix: 'Potong sumbu di persentil 90, beri batang outlier tanda patah dan label nilainya, tambahkan garis median.', x: 55, y: 96 },
+    { s: 'sedang', t: 'Cakupan ditulis tiga kali', d: 'Sidebar (brand + akun), baris eyebrow "EMKAY · SEMUA AKUN MILIK SENDIRI · 19 AGU – 16 NOV 2026 · KUMULATIF · DATA HIDUP" yang membungkus dua baris, lalu kontrol periode.', fix: 'Satu baris chip filter: Akun, Periode, Jendela, Kompetitor. Chip itu sekaligus menampilkan cakupan aktif.', x: 42, y: 10.5 },
+    { s: 'sedang', t: 'Tiga gaya kontrol berbeda dalam satu baris', d: 'Segmented "Periode", label mono "JENDELA" + select huruf kapital, dan checkbox. Masing-masing punya tinggi dan tipografi berbeda.', fix: 'Samakan semua menjadi chip dropdown setinggi 32px.', x: 46, y: 21 },
+    { s: 'kecil', t: 'Teks bantu berserakan di bawah filter', d: '"Data hidup: termasuk hari ini..." dan "pembanding 21 Mei – 18 Agu" kecil dan mono, mudah terlewat padahal penting.', fix: 'Gabungkan menjadi indikator "● Data hidup · diperbarui 16.16" di kanan baris filter; pembanding masuk tooltip.', x: 30, y: 27 },
+    { s: 'kecil', t: 'Legenda Reels/Carousel/Foto menempel di sidebar', d: 'Legenda warna format tidak berhubungan dengan navigasi dan muncul di semua halaman, termasuk Pengguna.', fix: 'Pindahkan legenda ke dalam grafik yang memakai warna itu.', x: 4, y: 95 },
+   ],
+   good: ['Kartu ER hero gelap memberi titik fokus yang jelas.', 'Format terbaik memberi arsiran untuk sampel kecil.', 'Hitung-naik angka dan motion menghormati reduced-motion.'] },
+ { id: 'konten', name: 'Konten', group: 'Analisis', shot: '02-konten.jpg', score: 6, mock: 'konten', sub: 'Daftar semua post akun dalam rentang waktu.',
+   f: [
+    DUP(20, 14),
+    { s: 'tinggi', t: 'Kolom Views dan Reach 100% "tidak tersedia"', d: 'Dua kolom penuh yang isinya sama di 51 baris. Lebar tabel terbuang dan mata harus melompati kolom itu terus.', fix: 'Sembunyikan kolom yang tidak punya nilai, beri catatan di kaki tabel dan menu "Kolom (2 disembunyikan)".', x: 92, y: 40 },
+    { s: 'sedang', t: 'Semua caption bergaris bawah', d: '51 tautan bergaris bawah berturut-turut terlihat berat dan berisik. Baris sudah jelas bisa diklik dari hover.', fix: 'Seluruh baris bisa diklik, caption tanpa garis bawah, hashtag diredupkan.', x: 55, y: 40 },
+    { s: 'sedang', t: 'Konten visual tanpa visual', d: 'Ini aplikasi analitik Reels, tapi daftar konten tidak menampilkan thumbnail. Orang mengingat post dari gambarnya, bukan dari caption.', fix: 'Tambah thumbnail kecil 30×38 di depan caption (URL gambar sudah ada di JSON yang ditangkap collector, perlu disimpan).', x: 40, y: 62 },
+    { s: 'sedang', t: 'Tidak ada pencarian atau filter format', d: 'Hanya filter rentang. Mencari "post yang ada kata internship" harus menggulir manual.', fix: 'Kotak cari caption + chip Format di baris alat.', x: 32, y: 19 },
+    { s: 'kecil', t: 'Tanggal dua baris dan garis warna kiri di setiap baris', d: 'Tanggal + jam mono menumpuk, garis hijau kiri mengulang chip format di kolom sebelahnya.', fix: 'Satu baris "16 Nov · 15.04", hapus garis kiri, cukup chip format.', x: 17.5, y: 52 },
+   ],
+   good: ['Kolom angka rata kanan dengan tabular-nums.', 'Header bisa diurutkan dan jelas tandanya.'] },
+ { id: 'detail-konten', name: 'Detail konten', group: 'Analisis', shot: '03-konten-detail.jpg', score: 4, mock: 'detail', sub: 'Halaman satu post: caption, tag, tracking per umur post.',
+   f: [
+    DUP(24, 19.5, 'Header bertuliskan "Konten", eyebrow "@MKTGENZ · SEN, 16 NOV 2026 · 15.04 WIB", lalu judul generik "Detail konten". Tidak ada satu pun yang menyebut post mana yang sedang dilihat.'),
+    { s: 'tinggi', t: 'Halaman detail tanpa angka', d: 'Likes, komentar, ER, dan posisi di ranking tidak tampil di layar pertama. Pengguna datang ke sini justru untuk angka itu.', fix: 'Hero: thumbnail + caption + 4 kartu metrik (Likes, Komentar, ER, selisih dari median akun).', x: 42, y: 36 },
+    { s: 'tinggi', t: 'Tabel tracking penuh "tidak tersedia [n]"', d: 'Empat kolom × enam baris kosong ditambah chip "Terlewat" berulang. Pesan sebenarnya cuma satu: tracking belum aktif.', fix: 'Ganti dengan satu empty state: "Tracking belum aktif, angka T+1J sampai T+30H tidak direkam" + tombol Aktifkan tracking.', x: 60, y: 86 },
+    { s: 'sedang', t: 'Tidak ada pratinjau post', d: 'Tanpa thumbnail, halaman ini terasa seperti formulir.', fix: 'Thumbnail 9:16 di kiri hero, klik membuka Instagram.', x: 30, y: 37 },
+    { s: 'kecil', t: 'Tombol "Simpan tag" abu terlihat mati', d: 'Tidak jelas apakah tombol nonaktif karena form kosong atau karena tidak punya akses.', fix: 'Tampilkan tombol normal dan beri pesan validasi saat diklik tanpa isi.', x: 71, y: 57 },
+    { s: 'kecil', t: '"‹ Kembali ke Konten" kecil bergaris bawah', d: 'Navigasi balik terpisah dari header.', fix: 'Breadcrumb di header: "Konten › kadang korban kadang pelaku?".', x: 21, y: 11 },
+   ],
+   good: ['Form Tag & hook ringkas dan jelas batasnya (maks 5).'] },
+ { id: 'ranking', name: 'Ranking', group: 'Analisis', shot: '04-ranking.jpg', score: 5, mock: 'ranking', sub: 'Urutan konten berdasarkan metrik, plus permintaan alasan AI.',
+   f: [
+    DUP(25, 14, 'Header "Ranking", judul "Ranking semua konten", eyebrow cakupan, lalu "Semua 51 konten diperingkat" di kanan. Empat penanda untuk satu fakta.'),
+    { s: 'kritis', t: 'ER 50.938,46% dan "+4.405% vs rata-rata akun"', d: 'Angka lima digit persen di baris pertama ranking merusak kepercayaan pada seluruh tabel.', fix: 'Format kelipatan ("509× pengikut") untuk nilai ≥100%, dan pembanding memakai median akun (lebih tahan outlier dari rata-rata).', x: 68, y: 59 },
+    { s: 'tinggi', t: 'Tiga lapis penjelasan sebelum tabel', d: 'Rumus ER, banner info proxy, dan petunjuk centang AI menempati 20% layar. Setelah sekali dibaca, semuanya jadi gangguan.', fix: 'Satu tautan "Cara membaca ranking ⓘ" yang membuka popover. Petunjuk centang muncul saat ada yang dicentang.', x: 35, y: 40 },
+    { s: 'sedang', t: 'Chip "proxy: followers" di setiap baris', d: 'Semua baris memakai dasar yang sama, jadi chip itu tidak membedakan apa pun.', fix: 'Tulis dasarnya sekali di header kolom: "ER (proxy pengikut)". Chip hanya muncul untuk baris yang dasarnya berbeda.', x: 79, y: 59 },
+    { s: 'sedang', t: 'Kolom "vs rata-rata akun" terpotong', d: 'Teks "rata-rata akun 1.130,71% · n = 5..." keluar dari layar 1600px.', fix: 'Cukup selisih bertanda warna ("▲ 4,4×"); detail rata-rata masuk tooltip.', x: 95, y: 60 },
+    { s: 'sedang', t: 'Dua baris kontrol dengan empat grup', d: 'Metrik, Urutan, Rentang, Jendela bersaing di dua baris.', fix: 'Metrik + Urutan jadi satu dropdown ("ER, terbaik dulu"); Rentang dan Jendela jadi chip.', x: 50, y: 22 },
+   ],
+   good: ['Nomor peringkat 01–03 diberi warna aksen, mudah dipindai.', 'Seleksi untuk alasan AI dibatasi jelas (maks 20).'] },
+ { id: 'perbandingan', name: 'Perbandingan', group: 'Analisis', shot: '05-perbandingan.jpg', mock: 'perbandingan', score: 6, sub: 'Median metrik per format, topik, hari, dan jam.',
+   f: [
+    DUP(22, 14),
+    { s: 'tinggi', t: 'Mean 1.176,30% dan rentang sampai 50.938%', d: 'Kolom Mean di tabel ikut terseret outlier. Orang akan membaca angka terbesar, bukan median.', fix: 'Sembunyikan Mean secara default; tampilkan Median + rentang interkuartil.', x: 75, y: 75 },
+    { s: 'sedang', t: 'Rumus dan banner proxy disalin dari Ranking', d: 'Penjelasan yang sama muncul di dua halaman dengan kata yang sama.', fix: 'Popover "Cara membaca" yang sama dipakai bersama.', x: 40, y: 36 },
+    { s: 'sedang', t: 'Tab Format/Topik/Hari/Jam kecil dan mono', d: 'Ini pilihan utama halaman, tapi tampil seperti label kecil dan mudah terlewat.', fix: 'Segmented control besar di baris alat, sejajar filter lain.', x: 20, y: 25 },
+    { s: 'kecil', t: 'Grafik dan tabel menyampaikan hal sama, sisa layar kosong', d: 'Dengan 2 grup, grafik batang + tabel 2 baris + 40% layar kosong.', fix: 'Untuk ≤3 grup cukup kartu perbandingan berdampingan; tabel di balik "Lihat sebagai tabel".', x: 60, y: 90 },
+   ],
+   good: ['Arsiran untuk sampel kecil (n<3) adalah keputusan data yang bagus.'] },
+ { id: 'laporan', name: 'Laporan', group: 'Laporan', shot: '06-laporan.jpg', mock: 'laporan', score: 7, sub: 'Daftar laporan yang sudah dibuat.',
+   f: [
+    DUP(22, 14),
+    { s: 'sedang', t: 'Hanya nomor "003" yang bisa diklik', d: 'Target klik kecil di kolom pertama; seluruh baris seharusnya membuka laporan.', fix: 'Baris bisa diklik; nama template jadi teks utama, nomor jadi teks sekunder.', x: 19.5, y: 31.5 },
+    { s: 'kecil', t: 'Sumber berupa email tersamar "a**@demo.local"', d: 'Tidak jelas apakah ini pembuat, penerima, atau sumber data.', fix: 'Kolom "Dibuat oleh" dengan nama, atau "Jadwal mingguan" bila dibuat otomatis.', x: 68, y: 31.5 },
+    { s: 'kecil', t: 'Dua select besar untuk satu laporan', d: 'Filter selebar 175px masing-masing sebelum ada data untuk difilter.', fix: 'Chip filter kecil di baris alat; sembunyikan jika laporan kurang dari 10.', x: 30, y: 22 },
+   ],
+   good: ['Tabel bersih, status jelas, tombol Buat laporan menonjol.'] },
+ { id: 'detail-laporan', name: 'Detail laporan', group: 'Laporan', shot: '07-laporan-detail.jpg', mock: 'laporanDetail', score: 5, sub: 'Satu laporan beku: unduh, kirim, dan isi seksi.',
+   f: [
+    DUP(24, 19, 'Header "Laporan", eyebrow "LAPORAN #003 · EMKAY · 9 NOV – 15 NOV 2026 (WIB)", judul "Laporan standar", lalu chip BEKU dan "Template v1".'),
+    { s: 'tinggi', t: 'Isi laporan baru mulai di layar kedua', d: 'Blok Unduh (4 kartu) dan Pengiriman kosong ditaruh di atas isi. Orang membuka laporan untuk membaca angkanya.', fix: 'Isi laporan langsung di bawah header. Unduh dan Kirim cukup tombol di kanan atas; riwayat pengiriman masuk panel samping.', x: 50, y: 42 },
+    { s: 'tinggi', t: 'Laporan ke atasan berisi 4 kartu "tidak tersedia"', d: 'Laporan ini akan diekspor ke PDF/Slide. Kartu kosong terlihat tidak profesional di dokumen untuk manajemen.', fix: 'Template melewati metrik yang tidak tersedia dan menulis satu catatan di bagian Cakupan data.', x: 85, y: 96 },
+    { s: 'sedang', t: 'Tombol Unduh di kanan atas dan blok Unduh di bawahnya', d: 'Dua jalan ke fungsi yang sama dalam jarak 100px.', fix: 'Satu tombol "Unduh ▾" berisi Excel, CSV, PDF, Slide.', x: 88, y: 18.5 },
+    { s: 'kecil', t: 'Tombol "Kirim..." terpotong', d: 'Label tombol tidak selesai.', fix: 'Label penuh "Kirim laporan".', x: 94, y: 18.5 },
+   ],
+   good: ['Chip BEKU dengan waktu hitung jelas menandai laporan yang tidak berubah.', 'Daftar isi seksi membantu laporan panjang.'] },
+ { id: 'template', name: 'Template laporan', group: 'Laporan', shot: '08-template.jpg', mock: 'template', score: 6, sub: 'Daftar template laporan.',
+   f: [
+    DUP(22, 14),
+    { s: 'sedang', t: 'Kolom Status kosong, nama menjorok aneh', d: 'Kolom Status tidak punya isi, dan nama template bergeser ke kanan dari header kolomnya.', fix: 'Hapus kolom Status (sudah ada filter Aktif/Diarsipkan) dan ratakan nama dengan header.', x: 32, y: 29 },
+    { s: 'kecil', t: 'Header kolom mono huruf kapital kecil', d: 'Sama dengan tabel lain: terlihat teknis dan sulit dibaca.', fix: 'Header kolom sentence case dengan font teks, 12px, warna muted.', x: 50, y: 25 },
+   ],
+   good: ['Filter Aktif/Diarsipkan sederhana dan cocok.'] },
+ { id: 'editor-template', name: 'Editor template', group: 'Laporan', shot: '09-template-editor.jpg', mock: 'editor', score: 6, sub: 'Mengatur seksi laporan dan urutannya.',
+   f: [
+    DUP(24, 19, 'Header "Template laporan", eyebrow "TEMPLATE · GLOBAL · V1", judul "Laporan standar", lalu field Nama yang isinya juga "Laporan standar". Empat kali nama yang sama.'),
+    { s: 'sedang', t: 'Kunci teknis tampil ke pengguna', d: '"kpi_summary", "trend", "top_content", "window_growth" adalah nama di kode, bukan bahasa tim marketing.', fix: 'Hapus kunci teknis dari tampilan; cukup nama seksi.', x: 33, y: 49 },
+    { s: 'sedang', t: 'Kontrol ▲ ▼ Ubah▾ Hapus terlihat seperti teks', d: 'Tidak ada bingkai atau ikon. "Hapus" sejajar dengan aksi aman tanpa pembeda warna.', fix: 'Pegangan seret di kiri, tombol ikon ▲▼, menu ⋯ berisi Ubah dan Hapus (merah, dengan konfirmasi).', x: 60, y: 49 },
+    { s: 'sedang', t: 'Separuh kanan layar kosong', d: 'Form hanya 52% lebar.', fix: 'Panel pratinjau laporan di kanan yang berubah saat seksi diatur.', x: 85, y: 55 },
+    { s: 'kecil', t: 'Simpan jauh dari form yang panjang', d: 'Setelah menggulir 12 seksi, tombol Simpan sudah di luar layar.', fix: 'Bilah simpan menempel di bawah saat ada perubahan.', x: 92, y: 18.5 },
+   ],
+   good: ['Urutan seksi = urutan laporan dijelaskan singkat.'] },
+ { id: 'jadwal', name: 'Jadwal laporan', group: 'Admin', shot: '10-jadwal.jpg', mock: 'jadwal', score: 6, sub: 'Jadwal pembuatan dan pengiriman laporan otomatis.',
+   f: [
+    DUP(22, 14),
+    { s: 'sedang', t: 'Banner "Mode stub" untuk pengguna akhir', d: '"Stub" dan "adapter" adalah istilah developer. Tim marketing tidak tahu artinya.', fix: '"Pengiriman masih simulasi. Pesan dicatat di Kotak keluar, belum dikirim ke WhatsApp/email."', x: 40, y: 20 },
+    { s: 'kecil', t: 'Dua tombol "Jadwal baru"', d: 'Satu di kanan atas, satu di empty state, berdekatan.', fix: 'Saat kosong, sembunyikan tombol atas; empty state yang memegang aksi.', x: 95, y: 13.5 },
+    { s: 'kecil', t: 'Kotak kosong bergaris putus besar', d: 'Empty state setinggi 170px dengan ikon generik.', fix: 'Empty state ringkas dengan contoh jadwal ("Setiap Senin 08.00, Laporan standar → Grup Marketing").', x: 50, y: 46 },
+   ],
+   good: ['Tab Jadwal / Tujuan kirim memisahkan dua konsep dengan benar.'] },
+ { id: 'kotak-keluar', name: 'Kotak keluar', group: 'Admin', shot: '11-kotak-keluar.jpg', mock: 'outbox', score: 6, sub: 'Log pesan yang akan dikirim.',
+   f: [
+    DUP(22, 14, 'Eyebrow "KOTAK KELUAR · STUB" mengulang judul, ditambah badge STUB di sidebar dan banner stub. Kata "stub" muncul tiga kali.'),
+    { s: 'sedang', t: 'Badge STUB di menu sidebar', d: 'Label status teknis di navigasi utama dilihat setiap pengguna di setiap halaman.', fix: 'Hapus badge; status simulasi cukup di halaman ini.', x: 13, y: 75.5 },
+    { s: 'kecil', t: 'Filter Saluran sebelum ada pesan', d: 'Select tampil saat daftar kosong.', fix: 'Tampilkan filter setelah ada pesan.', x: 23, y: 22 },
+   ],
+   good: ['Empty state menjelaskan kapan pesan muncul.'] },
+ { id: 'brand', name: 'Brand', group: 'Data', shot: '12-brand.jpg', mock: 'brand', score: 5, sub: 'Wadah akun per brand dan konteks bisnis untuk AI.',
+   f: [
+    DUP(19.6, 14, 'Eyebrow "BRAND", judul "Brand", header "Brand", menu aktif "Brand". Empat kali kata yang sama, tanpa informasi lain.'),
+    { s: 'sedang', t: 'Kartu brand dan panel detail mengulang "Emkay"', d: 'Kartu pilihan lalu panel detail di bawahnya, untuk satu brand saja.', fix: 'Daftar brand sebagai kartu yang langsung menampilkan detail; ubah lewat panel samping.', x: 25, y: 21 },
+    { s: 'sedang', t: 'Konteks bisnis kosong tanpa ajakan mengisi', d: 'Field ini dipakai AI untuk alasan ranking, tapi hanya tertulis "Belum ada konteks bisnis".', fix: 'Kotak isian langsung dengan contoh: "Brand kemasan B2B, target UMKM makanan, nada santai."', x: 25, y: 39 },
+    { s: 'kecil', t: '"Lihat 1 akun →" bergaris bawah oranye di samping tombol', d: 'Tiga gaya aksi berbeda (link, tombol, tombol) dalam satu baris.', fix: 'Jumlah akun sebagai statistik di kartu; aksi Ubah/Hapus di menu ⋯.', x: 84, y: 30.5 },
+    { s: 'kecil', t: '55% layar kosong', d: 'Satu kartu kecil di kanvas lebar.', fix: 'Grid kartu brand 3 kolom dengan ringkasan (akun, post 30 hari, laporan terakhir).', x: 60, y: 72 },
+   ],
+   good: ['Pemilih brand di sidebar mirip LaunchOS, konsep "wadah" jelas.'] },
+ { id: 'akun', name: 'Akun', group: 'Data', shot: '13-akun.jpg', score: 6, mock: 'akun', sub: 'Akun sosial per brand, status login IG, tracking.',
+   f: [
+    DUP(19.5, 14, 'Eyebrow "BRAND · EMKAY" ditambah judul "Akun", sementara brand Emkay juga tampil di sidebar.'),
+    { s: 'sedang', t: 'Grid kartu tidak cocok untuk konsep multi akun', d: 'Satu kartu 320×430px per akun. Dengan 10 akun, butuh tiga layar untuk melihat status semuanya.', fix: 'Daftar/tabel: satu baris per akun berisi status sesi, ambil terakhir, tracking, dan aksi.', x: 70, y: 50 },
+    { s: 'sedang', t: 'Banner info dua baris permanen', d: 'Penjelasan login manual penting sekali, tapi tetap tampil setelah dibaca puluhan kali.', fix: 'Satu baris dengan tombol tutup; muncul lagi di popup VNC saat benar-benar login.', x: 50, y: 22.5 },
+    { s: 'sedang', t: 'Legenda 4 status sebagai kartu besar', d: 'Legenda setinggi 85px dengan bobot visual sama dengan kartu akun.', fix: 'Tooltip ⓘ di header kolom Sesi.', x: 50, y: 90 },
+    { s: 'sedang', t: '"0 dari 5 akun dilacak (semua brand)"', d: 'Halaman ini menampilkan 1 akun milik Emkay, tapi kalimat di atasnya menghitung 5 akun dari semua brand.', fix: 'Hitung akun di brand aktif saja; total lintas brand pindah ke Antrean collector.', x: 40, y: 30.5 },
+    { s: 'kecil', t: 'Statistik kartu membungkus dan mini-bar tanpa label', d: '"Sen, 16 Nov 2026" pecah dua baris; tiga batang kecil tanpa keterangan.', fix: 'Tanggal pendek "16 Nov"; hapus mini-bar atau beri label bulan.', x: 34, y: 61 },
+   ],
+   good: ['Satu aksi utama per status (Login IG atau Ambil data) sudah tepat.', '"Pakai akun login lain" disembunyikan di disclosure, bukan di depan.'] },
+ { id: 'antrean', name: 'Antrean collector', group: 'Admin', shot: '14-antrean.jpg', mock: 'collector', score: 7, sub: 'Status pengambilan data, jadwal otomatis, audit log.',
+   f: [
+    DUP(19.5, 14, 'Eyebrow "ADMIN · COLLECTOR INSTAGRAM" + judul "Antrean collector", sementara header sudah "Antrean collector".'),
+    { s: 'sedang', t: 'Istilah teknis di nama menu dan isi', d: '"Collector", "slot koneksi", "run #10", "halaman" adalah bahasa sistem.', fix: 'Menu "Pengambilan data". "1 koneksi browser", "51 post diambil" tanpa nomor run.', x: 50, y: 26 },
+    { s: 'kecil', t: 'Kartu statistik berteks display besar yang membungkus', d: '"Setiap hari 08.00 WIB" dan deskripsi 3 baris membuat tinggi kartu tidak seimbang.', fix: 'Nilai singkat ("08.00 setiap hari"), deskripsi 1 baris, sisanya tooltip.', x: 68, y: 26 },
+    { s: 'kecil', t: 'Tanggal "Sen, 16 Nov · 16.16 WIB" diulang di setiap baris', d: 'Kolom paling lebar adalah tanggal yang sama.', fix: 'Waktu relatif: "Hari ini 16.16", "Kemarin 08.00".', x: 63, y: 49 },
+   ],
+   good: ['Empat kartu status memberi gambaran sistem dalam satu pandangan.', 'Kolom Pemicu (Jadwal harian/Tombol) sangat membantu audit.'] },
+ { id: 'ingest', name: 'Riwayat ingest', group: 'Admin', shot: '15-ingest.jpg', mock: 'impor', score: 5, sub: 'Riwayat setiap batch data yang masuk.',
+   f: [
+    DUP(21, 14),
+    { s: 'tinggi', t: '"berhasil · 48 peringatan" di setiap run', d: 'Puluhan peringatan pada run yang berhasil terlihat seperti error, padahal tidak dijelaskan apa isinya.', fix: 'Kelompokkan peringatan per jenis ("47 post tanpa insight: akun Pribadi") dan jangan beri warna peringatan bila itu kondisi normal.', x: 49, y: 91 },
+    { s: 'sedang', t: 'Teks bantu salah tempat', d: '"Akun mengikuti pilihan Akun di header" padahal pemilih akun ada di sidebar.', fix: 'Perbaiki teks, atau pindahkan pemilih akun ke baris alat seperti usulan.', x: 35, y: 22 },
+    { s: 'sedang', t: 'Durasi 00:00:00 di semua baris', d: 'Durasi tidak terekam atau dibulatkan ke nol.', fix: 'Simpan durasi nyata; tampilkan "<1 dtk" atau "12 dtk".', x: 97, y: 91 },
+    { s: 'sedang', t: 'Kartu Cakupan data berisi 8 baris teks kecil', d: 'Informasi berguna tapi padat; diulang juga di halaman Akun.', fix: 'Satu komponen cakupan dipakai di Akun saja; di sini cukup ringkas.', x: 30, y: 62 },
+    { s: 'kecil', t: 'Sumber "cdp"', d: 'Singkatan protokol browser.', fix: '"Browser" atau "Unggah manual".', x: 37, y: 91 },
+   ],
+   good: ['Histogram 12 bulan dengan "NOW" memberi konteks backfill yang jelas.'] },
+ { id: 'pengguna', name: 'Pengguna', group: 'Admin', shot: '16-pengguna.jpg', mock: 'pengguna', score: 7, sub: 'Akun pengguna aplikasi dan perannya.',
+   f: [
+    DUP(19.5, 14, 'Eyebrow "PENGGUNA" dan judul "Pengguna" persis sama, di bawah header "Pengguna".'),
+    { s: 'sedang', t: 'Bisa menurunkan peran atau menonaktifkan diri sendiri', d: 'Select Peran dan tombol Nonaktifkan aktif di baris "(Anda)".', fix: 'Kunci baris sendiri dengan teks "Anda" dan tooltip alasannya.', x: 43, y: 24.5 },
+    { s: 'kecil', t: 'Tidak ada kolom "Terakhir masuk"', d: 'Info paling berguna untuk admin justru tidak ada.', fix: 'Tambah "Terakhir masuk" sebagai waktu relatif.', x: 69, y: 24.5 },
+   ],
+   good: ['Halaman paling bersih di aplikasi: satu tabel, satu aksi.'] },
+ { id: 'login', name: 'Login (HP)', group: 'Lintas halaman', shot: '00-login.jpg', phone: true, mock: 'login', score: 6, sub: 'Layar masuk, dilihat di lebar 390px.',
+   f: [
+    { s: 'tinggi', t: 'Kartu login terpotong di kanan', d: 'Di lebar HP, kartu menempel ke tepi kanan tanpa gutter dan bayangannya terpotong.', fix: 'Gutter 16px di kedua sisi, kartu max-width 400px di tengah.', x: 96, y: 50 },
+    { s: 'sedang', t: 'Timecode "00:00:00:00"', d: 'Hiasan dari konsep "ruang edit" yang tidak dimengerti pengguna; terlihat seperti timer rusak.', fix: 'Hapus, atau ganti dengan logo kecil.', x: 22, y: 31 },
+    { s: 'kecil', t: 'Strip tiga warna di bawah kartu', d: 'Warna format konten tidak bermakna di layar login.', fix: 'Pertahankan sebagai identitas hanya jika konsisten dipakai di logo.', x: 50, y: 73.5 },
+    { s: 'kecil', t: 'Tombol "Tampilkan" teks', d: 'Memakan lebar field password.', fix: 'Ikon mata di dalam field.', x: 82, y: 57 },
+   ],
+   good: ['Form sederhana dan label jelas.'] },
+ { id: 'mobile', name: 'Tampilan HP', group: 'Lintas halaman', shot: '18-mobile-dasbor.jpg', tall: true, extra: ['19-mobile-akun.jpg'], score: 4, mock: 'mobile', sub: 'Dasbor dan Akun di lebar 390px.',
+   f: [
+    { s: 'kritis', t: 'Sidebar dirender di atas konten', d: 'Brand switcher, pemilih akun, dan strip menu memakan ±300px sebelum judul halaman muncul.', fix: 'Top bar ringkas + bottom navigation 5 menu; brand switcher masuk menu ☰.', x: 50, y: 2.5 },
+    { s: 'tinggi', t: 'Menu jadi strip horizontal yang terpotong', d: '"Dasbor Konten Ranking ↑↓" terpotong tanpa tanda bisa digeser.', fix: 'Bottom nav: Dasbor, Konten, Ranking, Laporan, Lainnya.', x: 88, y: 3.3 },
+    { s: 'tinggi', t: 'Tabel 5 teratas: tanggal 3 baris, caption terpotong', d: 'Tabel desktop dipaksakan ke lebar HP.', fix: 'Daftar kartu: thumbnail, caption 1 baris, nilai di kanan.', x: 50, y: 35 },
+    { s: 'sedang', t: 'Label sumbu grafik tren bertumpuk', d: 'Angka hari bertabrakan menjadi "1112222222..."', fix: 'Tampilkan 4 label saja di HP.', x: 50, y: 27 },
+    { s: 'sedang', t: 'Empat kartu "tidak tersedia" tetap tampil', d: 'Di HP satu kartu sudah selebar setengah layar.', fix: 'Sama dengan desktop: satu catatan.', x: 50, y: 20 },
+   ],
+   good: ['Tidak ada scroll horizontal halaman; konten tetap terbaca.'] },
+ { id: 'gelap', name: 'Mode gelap', group: 'Lintas halaman', shot: '17-dark-akun.jpg', mock: 'dasbor', score: 7, sub: 'Halaman Akun dalam tema gelap.',
+   f: [
+    { s: 'kecil', t: 'Kartu menyatu dengan latar', d: 'Bayangan hilang di tema gelap, pemisah hanya garis tipis.', fix: 'Naikkan surface kartu sedikit (#18212A) atau garis 1px lebih terang.', x: 27, y: 60 },
+    { s: 'kecil', t: 'Masalah strukturnya sama dengan mode terang', d: 'Judul ganda, banner panjang, legenda kartu. Warna sudah benar.', fix: 'Perbaikan struktur otomatis memperbaiki mode gelap.', x: 19.5, y: 14 },
+   ],
+   good: ['Token gelap konsisten dan kontras terjaga.', 'Aksen oranye tetap terbaca di latar gelap.'] },
+];
+
+const GLOBAL = [
+ { code: 'G1', s: 'tinggi', t: 'Judul ditulis dua sampai empat kali', d: 'Header + eyebrow + h1 (+ sidebar aktif). Terjadi di semua 16 halaman.', page: 'brand', n: 16 },
+ { code: 'G2', s: 'kritis', t: 'ER proxy di atas 100% merusak kepercayaan', d: '50.938%, mean 1.176%, "+4.405% vs rata-rata". Benar secara rumus, terlihat salah.', page: 'ranking', n: 4 },
+ { code: 'G3', s: 'tinggi', t: '"Tidak tersedia" diulang di mana-mana', d: '7 kartu KPI, 2 kolom tabel, tabel tracking, laporan PDF. Jujur, tapi berisik.', page: 'dasbor', n: 5 },
+ { code: 'G4', s: 'sedang', t: 'Cakupan dan filter tersebar', d: 'Brand + akun di sidebar, eyebrow cakupan, kontrol filter dengan tiga gaya.', page: 'dasbor', n: 8 },
+ { code: 'G5', s: 'sedang', t: 'Penjelasan ditumpuk di atas data', d: 'Rumus, banner info, dan petunjuk muncul sebelum tabel, setiap kali.', page: 'ranking', n: 5 },
+ { code: 'G6', s: 'sedang', t: 'Bahasa sistem bocor ke layar', d: 'stub, ingest, collector, cdp, run #10, kpi_summary, proxy: followers.', page: 'ingest', n: 7 },
+ { code: 'G7', s: 'sedang', t: 'Monospace dan garis bawah terlalu banyak', d: 'Eyebrow, header tabel, tanggal, chip dalam mono; puluhan caption bergaris bawah.', page: 'konten', n: 12 },
+ { code: 'G8', s: 'kritis', t: 'Tampilan HP belum dirancang', d: 'Sidebar ikut turun ke atas konten, tabel desktop dipaksakan, login terpotong.', page: 'mobile', n: 3 },
+];
+
+const PRIO = [
+ { h: 'Tahap 1', when: 'Perkiraan 1 hari kerja · tanpa ubah fitur', items: [
+   ['Header satu judul di semua halaman', 'Hapus h1 + eyebrow; breadcrumb di header untuk halaman detail. Menutup G1.', 'done'],
+   ['Komponen PageToolbar', 'Filter chip di kiri, aksi di kanan, indikator data hidup. Menutup G4.', 'done', 'Pemilih Akun pindah dari sidebar ke baris filter halaman analisis.'],
+   ['Ringkas "tidak tersedia"', 'Sembunyikan kartu/kolom tanpa nilai, satu catatan per halaman. Menutup G3.', 'done'],
+   ['Format ER ≥100% sebagai kelipatan pengikut', '"509× pengikut" + label; Mean disembunyikan; tren dipotong di p90. Menutup G2.', 'done', 'ER ≥100% tampil "509×", batang outlier dipotong, kolom Mean di Perbandingan disembunyikan (bisa ditampilkan lagi).'],
+   ['Perbaiki login terpotong di HP', 'Gutter 16px dan max-width kartu.', 'done'],
+ ]},
+ { h: 'Tahap 2', when: 'Perkiraan 2–3 hari', items: [
+   ['Detail konten dengan hero metrik', 'Thumbnail, caption, 4 kartu metrik, empty state tracking.', 'done'],
+   ['Akun sebagai daftar', 'Satu baris per akun; legenda status ke tooltip; banner bisa ditutup.', 'done', 'Legenda status jadi baris kaki daftar, bukan tooltip.'],
+   ['Tabel tanpa garis bawah + thumbnail', 'Konten, Ranking, 5 teratas. Simpan URL thumbnail dari JSON collector.', 'partial', 'Konten, Ranking, dan Dasbor sudah tanpa garis bawah dengan tile. Tile masih warna format + ikon karena collector belum menyimpan URL gambar post.'],
+   ['Detail laporan: isi dulu', 'Unduh jadi satu tombol menu, riwayat kirim ke panel samping.', 'done', 'Satu menu Unduh, tombol Kirim laporan, kolom kanan berisi daftar isi, info, dan pengiriman.'],
+   ['Penjelasan ke popover "Cara membaca"', 'Ranking dan Perbandingan memakai komponen yang sama. Menutup G5.', 'done', 'Komponen yang sama dipakai Ranking dan Perbandingan.'],
+ ]},
+ { h: 'Tahap 3', when: 'Perkiraan 3–4 hari', items: [
+   ['Tampilan HP', 'Top bar ringkas, bottom navigation, kartu pengganti tabel. Menutup G8.', 'partial', 'Top bar, drawer menu, bottom navigation, dan daftar Dasbor/Akun sudah. Tabel Konten dan Ranking di HP masih tabel.'],
+   ['Copy pass', 'Ganti istilah sistem: Pengambilan data, Riwayat impor, simulasi. Menutup G6.', 'partial', 'Riwayat impor, Pengambilan data, sumber "Browser", tanpa "stub", "run #", dan kunci teknis. Sisa kecil: teks kosong "Belum ada ingest" dan toast impor.'],
+   ['Tipografi', 'Mono hanya untuk kode; header tabel sentence case. Menutup G7.', 'done'],
+   ['Editor template dengan pratinjau', 'Panel kanan, seret untuk urutkan, simpan menempel.', 'done', 'Pegangan seret visual + tombol ▲▼, menu ⋯ dengan Hapus berkonfirmasi, pratinjau di kanan, bilah simpan menempel.'],
+   ['Riwayat ingest: peringatan dikelompokkan, durasi nyata', 'Termasuk perbaikan teks "pilihan Akun di header".', 'done', 'Peringatan dikelompokkan per jenis, durasi asli atau "tidak terekam", waktu relatif, cakupan ringkas di samping.'],
+ ]},
+];
+
+// ---------- helpers ----------
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const fmt1 = (n) => n.toFixed(1).replace('.', ',');
+const store = { get(k) { try { return localStorage.getItem(k); } catch { return null; } }, set(k, v) { try { localStorage.setItem(k, v); } catch {} } };
+
+// ---------- summary ----------
+const avg = PAGES.reduce((a, p) => a + p.score, 0) / PAGES.length;
+$('#avgScore').textContent = fmt1(avg);
+$('#avgMeter').style.width = (avg * 10) + '%';
+const counts = { kritis: 0, tinggi: 0, sedang: 0, kecil: 0 };
+PAGES.forEach((p) => p.f.forEach((f) => counts[f.s]++));
+$('#sevCount').innerHTML = Object.keys(counts).map((k) => `<span class="sev ${k}">${counts[k]} ${SEV[k]}</span>`).join('');
+
+const WIRES = {
+  now: [
+    { h: 'Dasbor', body: '<span class="ey dup">EMKAY · SEMUA AKUN MILIK SENDIRI · 19 AGU – 16 NOV · KUMULATIF</span><span class="h1 dup">Dasbor</span><div class="tb"><i></i><i></i><i></i></div><div class="blk t"></div>', hd: true, cap: 'Dasbor: judul di header, eyebrow, dan h1.' },
+    { h: 'Konten', body: '<span class="ey">‹ Kembali ke Konten</span><span class="ey dup">@MKTGENZ · SEN, 16 NOV 2026 · 15.04</span><span class="h1 dup">Detail konten</span><div class="blk"></div><div class="blk t"></div>', hd: true, cap: 'Detail: tiga judul, tidak ada yang menyebut post-nya.' },
+    { h: 'Brand', body: '<span class="ey dup">BRAND</span><span class="h1 dup">Brand</span><div class="blk"></div><div class="blk"></div>', hd: true, cap: 'Brand: kata yang sama empat kali, termasuk menu aktif.' },
+  ],
+  new: [
+    { h: 'Dasbor', body: '<div class="tb"><i></i><i></i><i></i><i class="p"></i></div><div class="blk t"></div><div class="blk"></div>', cap: 'Header = judul. Baris alat = cakupan + aksi.' },
+    { h: '<span class="crumb">Konten ›</span> kadang korban kadang…', body: '<div class="blk t"></div><div class="blk"></div><div class="blk"></div>', cap: 'Breadcrumb di header menyebut post yang dibuka.' },
+    { h: 'Brand', body: '<div class="tb"><i class="p"></i></div><div class="blk"></div><div class="blk"></div>', cap: 'Isi langsung mulai; ruang 60px kembali ke data.' },
+  ],
+};
+function renderWires(mode) {
+  $('#cmpNow').setAttribute('aria-pressed', mode === 'now');
+  $('#cmpNew').setAttribute('aria-pressed', mode === 'new');
+  $('#wireRow').innerHTML = WIRES[mode].map((w) => `<div class="wire-wrap"><div class="wire"><div class="ws"><i></i><i class="on"></i><i></i><i></i><i></i></div><div class="wm"><div class="wh"><span class="${w.hd ? 'dup' : ''}">${w.h}</span><span class="sr"></span></div><div class="wc">${w.body}</div></div></div><p class="wire-cap">${w.cap}</p></div>`).join('');
+  $('#wireNote').innerHTML = mode === 'now'
+    ? 'Garis merah putus-putus = teks yang mengulang informasi yang sudah ada di layar.'
+    : 'Saran saya: judul tetap di header (sesuai pilihan header Fikri sebelumnya), konten tidak punya judul lagi. Opsi sebaliknya (header kosong, judul di konten) membuat header yang sudah Fikri pilih terlihat hampa.';
+}
+$('#cmpNow').onclick = () => renderWires('now');
+$('#cmpNew').onclick = () => renderWires('new');
+renderWires('now');
+
+$('#globalGrid').innerHTML = GLOBAL.map((g) => `<button class="g" data-page="${g.page}"><div class="meta"><span class="g-code">${g.code}</span><span class="sev ${g.s}">${SEV[g.s]}</span><span>${g.n} halaman</span></div><h3>${esc(g.t)}</h3><p>${esc(g.d)}</p></button>`).join('');
+document.querySelectorAll('.g').forEach((b) => b.onclick = () => go('halaman-' + b.dataset.page));
+
+// ---------- pages ----------
+let curPage = PAGES[0], curF = -1;
+const scoreCls = (s) => (s <= 4 ? 'lo' : s <= 6 ? 'mid' : 'hi');
+function renderPlist() {
+  let html = '', grp = '';
+  PAGES.forEach((p) => {
+    if (p.group !== grp) { grp = p.group; html += `<div class="grp">${grp}</div>`; }
+    html += `<button class="pitem" data-id="${p.id}" aria-current="${p === curPage}"><span>${esc(p.name)}</span><span class="sc ${scoreCls(p.score)}">${p.score}</span></button>`;
+  });
+  $('#plist').innerHTML = html;
+  document.querySelectorAll('.pitem').forEach((b) => b.onclick = () => go('halaman-' + b.dataset.id));
+  $('#psel').innerHTML = PAGES.map((p) => `<option value="${p.id}" ${p === curPage ? 'selected' : ''}>${esc(p.group)} · ${esc(p.name)} (${p.score}/10)</option>`).join('');
+}
+$('#psel').onchange = (e) => go('halaman-' + e.target.value);
+function renderPage(p) {
+  curPage = p; curF = -1;
+  renderPlist();
+  $('#pGroup').textContent = p.group;
+  $('#pName').textContent = p.name;
+  $('#pSub').textContent = p.sub + ' ' + p.f.length + ' temuan.';
+  $('#pScore').textContent = p.score;
+  const mb = $('#pMock');
+  mb.hidden = !p.mock; mb.onclick = () => go('mockup-' + p.mock);
+  const shot = $('#shot');
+  shot.className = 'shot' + (p.tall ? ' tall' : '') + (p.phone ? ' phone' : '');
+  const img = $('#shotImg');
+  img.src = 'shots/' + p.shot; img.alt = 'Tangkapan layar halaman ' + p.name;
+  const layer = $('#pinlayer');
+  layer.querySelectorAll('.pin').forEach((n) => n.remove());
+  p.f.forEach((f, i) => {
+    const b = document.createElement('button');
+    b.className = 'pin ' + f.s; b.textContent = i + 1;
+    b.style.left = f.x + '%'; b.style.top = f.y + '%';
+    b.setAttribute('aria-label', 'Temuan ' + (i + 1) + ': ' + f.t);
+    b.onclick = () => selectF(i, true);
+    layer.appendChild(b);
+  });
+  $('#flist').innerHTML = p.f.map((f, i) => `<button class="f" data-i="${i}"><span class="n ${f.s}">${i + 1}</span><span class="ft">${esc(f.t)} <span class="sev ${f.s}">${SEV[f.s]}</span></span><span class="fd">${esc(f.d)}</span><span class="fx"><b>Usulan:</b> ${esc(f.fix)}</span></button>`).join('');
+  document.querySelectorAll('.f').forEach((b) => b.onclick = () => selectF(+b.dataset.i, false));
+  $('#goodList').innerHTML = (p.good || []).map((g) => `<li>${esc(g)}</li>`).join('');
+  $('#goodBox').hidden = !(p.good && p.good.length);
+  $('#extra').innerHTML = (p.extra || []).map((e) => `<p class="muted" style="font-size:13px">Halaman Akun di HP:</p><div class="shot tall"><img src="shots/${e}" alt="Tangkapan layar Akun di HP"></div>`).join('');
+  if (p.tall) shot.scrollTop = 0;
+}
+function selectF(i, fromPin) {
+  curF = curF === i && !fromPin ? -1 : i;
+  document.querySelectorAll('.f').forEach((b) => b.classList.toggle('on', +b.dataset.i === curF));
+  document.querySelectorAll('#pinlayer .pin').forEach((b, j) => b.classList.toggle('on', j === curF));
+  if (curF < 0) return;
+  if (fromPin) { const el = document.querySelector(`.f[data-i="${i}"]`); el && el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
+  else if (curPage.tall) { const pin = document.querySelectorAll('#pinlayer .pin')[i]; const sh = $('#shot'); if (pin) sh.scrollTo({ top: pin.offsetTop - sh.clientHeight / 2, behavior: 'smooth' }); }
+}
+const zoom = $('#zoom');
+$('#zoomBtn').onclick = () => { $('#zoomImg').src = 'shots/' + curPage.shot; $('#zoomImg').alt = 'Tangkapan layar ' + curPage.name; zoom.showModal ? zoom.showModal() : zoom.setAttribute('open', ''); };
+$('#zoomClose').onclick = () => zoom.close();
+zoom.addEventListener('click', (e) => { if (e.target === zoom) zoom.close(); });
+
+// ---------- mockups ----------
+const ICON = {
+  home: '<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1"/><rect x="13" y="4" width="7" height="7" rx="1"/><rect x="4" y="13" width="7" height="7" rx="1"/><rect x="13" y="13" width="7" height="7" rx="1"/>',
+  bars: '<path d="M4 20V10M10 20V4M16 20v-7M21 20H3"/>',
+  cmp: '<path d="M7 4v16M3 8l4-4 4 4M17 20V4M13 16l4 4 4-4"/>',
+  doc: '<path d="M6 3h8l4 4v14H6z"/><path d="M9 12h6M9 16h6"/>',
+  tpl: '<rect x="4" y="4" width="16" height="6" rx="1"/><rect x="4" y="14" width="7" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/>',
+  box: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5h8v2"/>',
+  user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+  cal: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  inbox: '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 2h6l1-2h5"/>',
+  down: '<path d="M12 4v12M6 11l6 6 6-6M4 20h16"/>',
+  mon: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c.8-3.5 3.5-5 7-5s6.2 1.5 7 5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 15c2 .6 3.4 2.2 4 5"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/>',
+  bell: '<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 20a2 2 0 0 0 4 0"/>',
+  more: '<circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+  play: '<path d="M8 5l11 7-11 7z"/>',
+  eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  drag: '<circle cx="9" cy="6" r="1.2"/><circle cx="15" cy="6" r="1.2"/><circle cx="9" cy="12" r="1.2"/><circle cx="15" cy="12" r="1.2"/><circle cx="9" cy="18" r="1.2"/><circle cx="15" cy="18" r="1.2"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  up: '<path d="M6 15l6-6 6 6"/>',
+  dn: '<path d="M6 9l6 6 6-6"/>',
+  send: '<path d="M4 12l16-8-6 16-3-6z"/>',
+};
+const ic = (k, extra = '') => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${ICON[k]}</svg>`;
+const NAV = [
+  ['Analisis', [['home', 'Dasbor', 'dasbor'], ['grid', 'Konten', 'konten'], ['bars', 'Ranking', 'ranking'], ['cmp', 'Perbandingan', 'perbandingan']]],
+  ['Laporan', [['doc', 'Laporan', 'laporan'], ['tpl', 'Template laporan', 'template']]],
+  ['Data', [['box', 'Brand', 'brand'], ['user', 'Akun', 'akun']]],
+  ['Admin', [['cal', 'Jadwal laporan', 'jadwal'], ['inbox', 'Kotak keluar', 'outbox'], ['down', 'Riwayat impor', 'impor'], ['mon', 'Pengambilan data', 'collector'], ['users', 'Pengguna', 'pengguna']]],
+];
+function shell(active, title, toolbar, body) {
+  const nav = NAV.map(([g, items]) => `<div class="g2">${g}</div>` + items.map(([i, l, k]) => `<a class="${k === active ? 'on' : ''}">${ic(i)}${l}</a>`).join('')).join('');
+  return `<div class="app"><aside>
+    <div class="a-brand"><div class="logo"><i></i></div><div><b>Ruang Edit Konten</b><small>Analitik medsos</small></div><span class="col">⟨</span></div>
+    <div class="a-ws"><div class="av">EM</div><div><b>Emkay</b><small>1 akun milik sendiri</small></div><span class="chev">⌃⌄</span></div>
+    <nav class="a-nav">${nav}</nav>
+  </aside><div class="a-main">
+    <div class="a-head"><h1>${title}</h1><div class="a-search">${ic('search', 'width="15" height="15"')}Cari halaman atau @akun<kbd>⌘K</kbd></div><span class="a-bell">${ic('bell', 'width="18" height="18"')}</span><span class="a-user"><span class="ua">A</span>admin</span></div>
+    <div class="a-tool">${toolbar}</div>
+    <div class="a-body">${body}</div>
+  </div></div>`;
+}
+const spark = (pts, color = 'var(--accent)') => { const max = Math.max(...pts), min = Math.min(...pts); const d = pts.map((v, i) => `${(i / (pts.length - 1)) * 100},${24 - ((v - min) / (max - min || 1)) * 20}`).join(' '); return `<svg viewBox="0 0 100 26" preserveAspectRatio="none"><polyline points="${d}" fill="none" stroke="${color}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`; };
+
+function trendSVG() {
+  // illustration: weekly median ER (proxy) 19 Agu – 11 Nov; one viral week clipped at the p90 ceiling.
+  const w = ['19 Agu','26 Agu','2 Sep','9 Sep','16 Sep','23 Sep','30 Sep','7 Okt','14 Okt','21 Okt','28 Okt','4 Nov','11 Nov'];
+  const v = [0, 0, 18, 34, 22, 41, 29, 55, 38, 999, 47, 36, 31];
+  const W = 620, H = 200, L = 40, B = 26, T = 14, cap = 80;
+  const y = (val) => H - B - (Math.min(val, cap) / cap) * (H - B - T);
+  const bw = (W - L - 10) / w.length;
+  let g = '';
+  [0, 20, 40, 60, 80].forEach((t) => { g += `<line class="gridl" x1="${L}" x2="${W - 6}" y1="${y(t)}" y2="${y(t)}"/><text class="ax" x="${L - 6}" y="${y(t) + 3}" text-anchor="end">${t}%</text>`; });
+  v.forEach((val, i) => {
+    const x = L + i * bw + bw * 0.2, bwid = bw * 0.6;
+    if (val === 0) { g += `<rect x="${x}" y="${H - B - 2}" width="${bwid}" height="2" fill="var(--line-strong)"/>`; }
+    else if (val > cap) {
+      g += `<rect class="bar-o" x="${x}" y="${y(cap)}" width="${bwid}" height="${H - B - y(cap)}" rx="2"/>`;
+      g += `<polygon class="brk" points="${x - 2},${y(cap) + 16} ${x + bwid + 2},${y(cap) + 10} ${x + bwid + 2},${y(cap) + 15} ${x - 2},${y(cap) + 21}"/>`;
+      g += `<text class="lbl" x="${x + bwid / 2}" y="${y(cap) - 4}" text-anchor="middle">509× pengikut</text>`;
+    } else g += `<rect class="bar-r" x="${x}" y="${y(val)}" width="${bwid}" height="${H - B - y(val)}" rx="2"/>`;
+    if (i % 2 === 0) g += `<text class="ax" x="${x + bwid / 2}" y="${H - 8}" text-anchor="middle">${w[i]}</text>`;
+  });
+  g += `<line class="medl" x1="${L}" x2="${W - 6}" y1="${y(41.54)}" y2="${y(41.54)}"/><text class="ax" x="${W - 8}" y="${y(41.54) - 5}" text-anchor="end">median 41,54%</text>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tren ER median per minggu, satu minggu viral dipotong">${g}</svg>`;
+}
+
+const MOCKS = {
+  dasbor: { label: 'Dasbor', url: 'localhost:15173/dasbor',
+    changes: ['Header memegang judul "Dasbor". Eyebrow dan h1 di konten dihapus.', 'Baris alat: Akun, Periode, Jendela, Kompetitor sebagai chip yang sekaligus menampilkan cakupan.', 'Hanya 5 metrik yang ada nilainya. Empat metrik kosong dirangkum di satu catatan dengan alasan dan jalan keluarnya.', 'Tren dipotong di 80%, minggu viral diberi tanda patah dan label "509× pengikut", garis median sebagai acuan.', 'Pemilih akun dan legenda format keluar dari sidebar.'],
+    fixes: 'Menutup temuan Dasbor 1–7 dan pola G1, G2, G3, G4. Batang tren adalah ilustrasi; KPI memakai angka nyata 90 hari.',
+    html: () => shell('dasbor', 'Dasbor',
+      `<span class="chip"><small>Akun</small><span class="cv">Semua milik sendiri</span> ▾</span><span class="chip"><small>Periode</small><span class="cv">90 hari</span><small>19 Agu – 16 Nov</small> ▾</span><span class="chip"><small>Jendela</small><span class="cv">Kumulatif</span> ▾</span><span class="chip ghost">+ Kompetitor</span><span class="sp"></span><span class="live">Data hidup · diperbarui 16.16</span><span class="a-btn p">Buat laporan</span>`,
+      `<div class="kpis">
+        <div class="kpi hero"><span class="kl">ER median <span class="tag">proxy pengikut</span></span><span class="kv">41,54%</span><span class="kd">dari 51 post · pembanding belum ada</span>${spark([12, 18, 15, 30, 22, 41, 35, 41], 'var(--accent)')}</div>
+        <div class="kpi"><span class="kl">Post</span><span class="kv">51</span><span class="kd up">▲ 51 dari 0</span>${spark([2, 4, 3, 6, 5, 7, 6, 8])}</div>
+        <div class="kpi"><span class="kl">Likes</span><span class="kv">74.510</span><span class="kd">total 90 hari</span>${spark([3, 4, 3, 40, 6, 5, 4, 5])}</div>
+        <div class="kpi"><span class="kl">Komentar</span><span class="kv">456</span><span class="kd">total 90 hari</span>${spark([4, 6, 5, 22, 8, 7, 6, 5])}</div>
+        <div class="kpi"><span class="kl">Pengikut</span><span class="kv">130</span><span class="kd">pertumbuhan belum direkam</span>${spark([120, 121, 123, 126, 127, 128, 129, 130])}</div>
+      </div>
+      <div class="note">${ic('info', 'width="16" height="16"')}<span><b>Views, Reach, Shares, Saves belum tersedia.</b> @mktgenz masih akun Pribadi; Instagram hanya membuka metrik ini untuk akun Profesional.</span><span class="x">Cara membukanya →</span></div>
+      <div class="two">
+        <div class="panel chart"><h2>Tren ER median per minggu <span class="hint">proxy pengikut</span><span class="act">Lihat sebagai tabel</span></h2>${trendSVG()}</div>
+        <div class="panel"><h2>Format terbaik <span class="hint">median ER</span></h2>
+          <div class="fmt">
+            <div class="fmt-row"><span><span class="fpill">Reels</span></span><span class="tr"><i style="width:100%;background:var(--reels)"></i></span><span class="v">46,15%<small>49 post</small></span></div>
+            <div class="fmt-row"><span><span class="fpill c">Carousel</span></span><span class="tr"><i style="width:30%;background:var(--carousel)"></i></span><span class="v">13,85%<small>2 post</small></span></div>
+            <span class="small-n">Carousel: sampel kecil (n&lt;3), jangan dijadikan acuan.</span>
+          </div>
+          <h2 style="margin-top:16px">Konten teratas <span class="act">Ranking →</span></h2>
+          <div class="toplist">
+            <div class="trow"><span class="rk">1</span><span class="thumb th1"></span><span class="cap"><b>ini kata mas-mas yang di #fyp loh yaa</b><small>23 Okt · Reels</small></span><span class="val"><span class="mult">509×</span><small>66.220 interaksi</small></span></div>
+            <div class="trow"><span class="rk">2</span><span class="thumb th2"></span><span class="cap"><b>keburu ketahuan sifat gue gimana 😅🙏</b><small>30 Okt · Reels</small></span><span class="val"><span class="mult">22,1×</span><small>2.878 interaksi</small></span></div>
+            <div class="trow"><span class="rk">3</span><span class="thumb th3"></span><span class="cap"><b>dimasukin brief kepanjangan, ga dimasukin takut</b><small>27 Okt · Reels</small></span><span class="val"><span class="mult">13,4×</span><small>1.742 interaksi</small></span></div>
+          </div>
+        </div>
+      </div>`) },
+  konten: { label: 'Konten', url: 'localhost:15173/konten',
+    changes: ['Judul hanya di header; jumlah "51 konten" pindah ke baris alat.', 'Cari caption + chip Akun, Rentang, Format.', 'Thumbnail di depan caption; caption tanpa garis bawah, hashtag diredupkan; seluruh baris bisa diklik.', 'Kolom Views dan Reach disembunyikan. Kaki tabel menyebut alasannya, dan menu Kolom bisa memunculkannya lagi.', 'ER proxy ≥100% ditulis sebagai kelipatan pengikut. Pola yang sama dipakai di Ranking.'],
+    fixes: 'Menutup temuan Konten 1–6 dan Ranking 2, 4, 5. Thumbnail masih placeholder; URL gambar perlu disimpan dari JSON collector.',
+    html: () => {
+      const rows = [
+        ['16 Nov · 15.04', 'kadang korban kadang pelaku? 😇', '#fyp #genz #budakcorporate', 49, 0, 37.7, 'th1'],
+        ['12 Nov · 18.18', 'namanya juga usaha…', '#genz #corporatelife #fyp', 9, 0, 6.9, 'th2'],
+        ['12 Nov · 08.48', 'hufftttt 😫', '#genz #fyp #corporatelife', 146, 0, 112.3, 'th3'],
+        ['11 Nov · 08.12', 'alhamdulillah ngurang-ngurangin kerjaan 😇', '#fyp #genz', 32, 0, 24.6, 'th4'],
+        ['9 Nov · 20.43', 'kalau sudah waktunya, jangan ditunda 🙆‍♀️', '#genz #fyp', 60, 3, 48.5, 'th5'],
+        ['6 Nov · 16.48', 'ya..ya gimana ya.. 😔😔', '#genz #corporatelife', 3, 1, 3.1, 'th6'],
+        ['5 Nov · 17.54', 'salah ga gue?', '#corporatelife #fyp', 46, 0, 35.4, 'th1'],
+        ['3 Nov · 16.20', '“kalo lu engga, gue ngga jg deh” 😀', '#genz #corporatelife', 12, 0, 9.2, 'th2'],
+        ['31 Okt · 21.47', 'mual dan vertigo nya ada banget lagi…', '#genz #corporatelife', 60, 0, 46.2, 'th3'],
+        ['30 Okt · 14.04', 'keburu ketahuan sifat gue gimana 😅🙏', '#genz #fyp', 2878, 0, 2213.8, 'th4'],
+      ];
+      const er = (v) => v >= 100 ? `<span class="mult">${fmt1(v / 100)}×</span>` : `<span class="erbar"><i><b style="width:${Math.min(v, 100)}%"></b></i><span>${fmt1(v)}%</span></span>`;
+      const body = `<div class="panel flush"><table class="tbl"><thead><tr><th>Konten</th><th>Format</th><th>Tanggal ▾</th><th class="r">Likes</th><th class="r">Komentar</th><th class="r">ER <span style="font-weight:400">(proxy pengikut)</span></th></tr></thead><tbody>${rows.map((r) => `<tr><td><span class="cellcap"><span class="thumb ${r[6]}"></span><span>${esc(r[1])} <em>${esc(r[2])}</em></span></span></td><td><span class="fpill">Reels</span></td><td class="dt">${r[0]}</td><td class="r">${r[3].toLocaleString('id-ID')}</td><td class="r">${r[4]}</td><td class="r">${er(r[5])}</td></tr>`).join('')}</tbody></table>
+        <div class="panel-foot"><span>Views dan Reach disembunyikan: belum tersedia untuk akun Pribadi.</span><span>· ER ≥100% ditulis sebagai kelipatan pengikut (130).</span></div></div>`;
+      return shell('konten', 'Konten', `<span class="chip" style="width:240px">${ic('search', 'width="14" height="14"')}<small>Cari caption atau #hashtag</small></span><span class="chip"><small>Akun</small><span class="cv">Semua</span> ▾</span><span class="chip"><small>Rentang</small><span class="cv">6 bulan</span> ▾</span><span class="chip"><small>Format</small><span class="cv">Semua</span> ▾</span><span class="sp"></span><span class="mini-stats"><span><b>51</b> konten</span></span><span class="a-btn">Kolom · 2 disembunyikan ▾</span>`, body);
+    } },
+  detail: { label: 'Detail konten', url: 'localhost:15173/konten/…',
+    changes: ['Header berisi breadcrumb "Konten › kadang korban…", menggantikan tiga judul lama dan tautan kembali.', 'Hero: thumbnail 9:16, caption, akun, waktu, dan tombol Instagram.', 'Empat metrik langsung terlihat, termasuk selisih dari median akun.', 'Tabel tracking 4×6 "tidak tersedia" diganti satu empty state dengan tombol aktifkan, plus garis waktu T+1J…T+30H sebagai pratinjau.', 'Tag & hook tetap di kanan; tombol simpan tidak terlihat mati.'],
+    fixes: 'Menutup temuan Detail konten 1–6. Angka: post 16 Nov 15.04, likes 49, komentar 0, ER proxy 37,7% (49 ÷ 130).',
+    html: () => shell('konten', '<span class="cr">Konten ›</span><span class="cr2">kadang korban kadang pelaku? 😇</span>',
+      `<span class="chip"><small>Akun</small><span class="cv">@mktgenz</span></span><span class="chip"><small>Diunggah</small><span class="cv">Sen, 16 Nov 2026 · 15.04 WIB</span></span><span class="sp"></span><span class="a-btn">‹ Sebelumnya</span><span class="a-btn">Berikutnya ›</span><span class="a-btn p">Buka di Instagram ↗</span>`,
+      `<div class="two">
+        <div class="panel"><div class="dhero"><span class="thumb th1 dthumb"></span><div>
+          <div class="dmeta"><span class="fpill">Reels</span><span>@mktgenz · Milik sendiri · Pribadi</span></div>
+          <p class="dcap">kadang korban kadang pelaku? 😇 <em>#fyp #genz #budakcorporate #internship #corporatelife</em></p>
+          <div class="dstrip">
+            <div class="kpi"><span class="kl">Likes</span><span class="kv">49</span></div>
+            <div class="kpi"><span class="kl">Komentar</span><span class="kv">0</span></div>
+            <div class="kpi"><span class="kl">ER <span class="tag">proxy</span></span><span class="kv">37,7%</span></div>
+            <div class="kpi"><span class="kl">vs median akun</span><span class="kv" style="color:var(--bad)">−3,8 pp</span><span class="kd">median 41,54%</span></div>
+          </div></div></div></div>
+        <div class="panel" style="display:grid;gap:12px;align-content:start"><h2>Tag &amp; hook <span class="hint">untuk Perbandingan per topik</span></h2>
+          <div class="field">Topik <span>tambah topik, Enter</span></div>
+          <div class="field">Tipe hook <span>mis. pertanyaan, relate, plot twist</span></div>
+          <div><span class="a-btn">Simpan tag</span></div></div>
+      </div>
+      <div class="panel"><h2>Pertumbuhan per umur post</h2>
+        <div class="empty" style="margin-top:10px"><span class="ic">${ic('info', 'width="18" height="18"')}</span><div><b>Tracking belum aktif untuk @mktgenz</b><p>Angka post ini pada umur 1 jam, 24 jam, 7 hari, dan 30 hari tidak direkam. Aktifkan untuk post berikutnya; tidak berlaku mundur.</p></div><span class="a-btn p">Aktifkan tracking</span></div>
+        <div class="tl"><div><i></i><b>T+1 jam</b>16 Nov 16.04</div><div><i></i><b>T+24 jam</b>17 Nov 15.04</div><div><i></i><b>T+7 hari</b>23 Nov</div><div><i></i><b>T+30 hari</b>16 Des</div></div>
+      </div>`) },
+  akun: { label: 'Akun', url: 'localhost:15173/akun',
+    changes: ['Kartu besar diganti daftar: satu baris per akun, status semua akun terlihat sekaligus.', 'Status sesi dan "lewat siapa" ada di satu sel; legenda 4 status pindah ke tooltip ⓘ di header kolom.', 'Aksi utama tetap satu per baris: Ambil data, atau Login ulang bila sesi habis. Sisanya di menu ⋯.', 'Banner login manual jadi satu baris yang bisa ditutup.', 'Hitungan tracking memakai brand aktif saja ("0 dari 1 akun").'],
+    fixes: 'Menutup temuan Akun 1–6. Baris @mktgenz memakai data nyata; dua baris bertanda contoh hanya ilustrasi status lain.',
+    html: () => {
+      const row = (av, avbg, h, type, st, via, last, tr, act, ex) => `<tr><td><span class="acc"><span class="av" style="background:${avbg}">${av}</span><span><b>@${h}${ex ? '<span class="ex">contoh</span>' : ''}</b><small>${type}</small></span></span></td><td>${st}<span class="via">${via}</span></td><td class="dt">${last}</td><td><span class="tg ${tr ? 'on' : ''}"></span></td><td class="r" style="white-space:nowrap">${act} <span class="dots">⋯</span></td></tr>`;
+      const body = `<div class="note">${ic('info', 'width="16" height="16"')}<span>Login Instagram dilakukan manual di layar browser. Password dan kode verifikasi tidak disimpan aplikasi.</span><span class="x">Tutup ×</span></div>
+      <div class="panel flush"><table class="tbl"><thead><tr><th>Akun</th><th>Sesi Instagram <span class="th-i">i</span></th><th>Ambil data terakhir</th><th>Tracking</th><th class="r">Aksi</th></tr></thead><tbody>
+        ${row('MK', 'linear-gradient(135deg,#F2A33A,#B0396E)', 'mktgenz', 'Milik sendiri · Pribadi', '<span class="st ok">Aktif</span>', 'lewat @brook_sato', 'Hari ini 16.16 · 51 post', false, '<span class="a-btn sm p">Ambil data</span>', false)}
+        ${row('EO', 'linear-gradient(135deg,#1D3557,#2E4F8A)', 'emkay.official', 'Milik sendiri · Profesional', '<span class="st wr">Perlu login ulang</span>', 'login sebagai akun ini', 'Kemarin 08.00 · 24 post', true, '<span class="a-btn sm">Login ulang</span>', true)}
+        ${row('KO', 'linear-gradient(135deg,#5E6E7C,#2B3844)', 'kompetitor.contoh', 'Kompetitor', '<span class="st ok">Aktif</span>', 'lewat pengamat @brook_sato', 'Hari ini 08.00 · 30 post', false, '<span class="a-btn sm p">Ambil data</span>', true)}
+      </tbody></table><div class="panel-foot"><span>Ⓘ Aktif = data bisa diambil · Perlu login ulang = buka layar browser · Belum pernah login · Sedang mengambil = menunggu giliran</span></div></div>
+      <div class="panel"><h2>Cakupan data @mktgenz <span class="hint">43 post dalam 12 bulan · 0% ber-insight (akun Pribadi)</span><span class="act">Detail →</span></h2></div>`;
+      return shell('akun', 'Akun', `<span class="segm"><span class="on">Semua · 3</span><span>Milik sendiri · 2</span><span>Kompetitor · 1</span></span><span class="chip" style="width:200px">${ic('search', 'width="14" height="14"')}<small>Cari @akun</small></span><span class="sp"></span><span class="mini-stats"><span>Tracking <b>1 dari 3</b> akun</span></span><span class="a-btn p">+ Tambah akun</span>`, body);
+    } },
+  ranking: { label: 'Ranking', url: 'localhost:15173/ranking',
+    changes: ['Header cukup "Ranking"; cakupan dan jumlah konten satu baris fakta, bukan eyebrow + judul + angka di kanan.', 'Metrik dan urutan jadi satu dropdown ("ER, terbaik dulu"); rentang dan jendela sejajar di satu baris.', 'Rumus, banner proxy, dan petunjuk AI pindah ke tautan "Cara membaca" (popover). Petunjuk centang muncul saat ada yang dicentang.', 'Dasar ER ditulis sekali di header kolom; chip "proxy: followers" tidak diulang per baris.', 'ER ≥100% sebagai kelipatan ("509×"); selisih dari rata-rata akun dalam satu kolom pendek yang tidak terpotong.'],
+    fixes: 'Menutup temuan Ranking 1–6 dan pola G2, G5. Data: 51 konten @mktgenz, rata-rata akun 11,3× pengikut.',
+    html: () => {
+      const rows = [
+        [1, '23 Okt · 16.34', 'ini kata mas-mas yang di #fyp loh yaa, bukan kata gue. 😃', '#genz #corporatelife', '509×', '▲ 45,1×', 'up', 'th3'],
+        [2, '30 Okt · 14.04', 'keburu ketahuan sifat gue gimana 😅🙏', '#genz #fyp', '22,1×', '▲ +96%', 'up', 'th3'],
+        [3, '27 Okt · 19.46', 'dimasukin brief kepanjangan, ga dimasukin takut ga clear… 🤓', '#fyp', '13,4×', '▲ +19%', 'up', 'th3'],
+        [4, '29 Sep · 16.04', 'ga salah, dong?? 😊', '#genz #corporatelife', '5,7×', '▼ −49%', 'down', 'th3'],
+        [5, '6 Okt · 16.19', 'bikin konten kan seruuu, kan??? 😞', '#genz #corporatelife', '3,3×', '▼ −71%', 'down', 'th3'],
+        [6, '9 Sep · 11.06', 'mau nya juga gitu… 😞😞', '#corporate #internship', '3,0×', '▼ −74%', 'down', 'th3'],
+        [7, '22 Okt · 15.33', 'gedebag gedebug-nya ada banget tuh 😃', '#genz #corporatelife', '1,2×', '▼ −89%', 'down', 'th3'],
+      ];
+      const body = `<p class="metaline">Semua akun · 17 Mei – 17 Nov 2026 · 51 konten diperingkat</p>
+      <div class="panel flush"><table class="tbl"><thead><tr><th><span class="cbx"></span></th><th>#</th><th>Konten</th><th class="r">ER <span style="font-weight:400">(proxy pengikut)</span></th><th class="r">vs rata-rata akun</th></tr></thead><tbody>
+      ${rows.map((r) => `<tr><td><span class="cbx"></span></td><td><b style="color:${r[0] <= 3 ? 'var(--accent-ink)' : 'var(--muted)'}">${r[0]}</b></td><td><span class="cellcap"><span class="thumb ${r[7]}"></span><span>${esc(r[2])} <em>${esc(r[3])}</em><br><em>${r[1]} · Reels</em></span></span></td><td class="r"><b>${r[4]}</b></td><td class="r"><span class="${r[6]}">${r[5]}</span></td></tr>`).join('')}
+      </tbody></table><div class="panel-foot"><span>ER = (likes + komentar) ÷ pengikut, karena reach tidak tersedia untuk akun Pribadi.</span><span>Rata-rata akun 11,3× dari 51 post.</span></div></div>`;
+      return shell('ranking', 'Ranking', `<span class="chip"><small>Akun</small><span class="cv">Semua</span> ▾</span><span class="chip"><small>Urut</small><span class="cv">ER, terbaik dulu</span> ▾</span><span class="chip"><small>Rentang</small><span class="cv">6 bulan</span> ▾</span><span class="segm"><span>T+1J</span><span>T+24J</span><span>T+7H</span><span>T+30H</span><span class="on">Kumulatif</span></span><span class="sp"></span><span class="linkish" style="display:inline-flex;gap:5px;align-items:center;font-size:13px">${ic('info', 'width="14" height="14"')} Cara membaca</span><span class="a-btn">Minta alasan AI</span>`, body);
+    } },
+  perbandingan: { label: 'Perbandingan', url: 'localhost:15173/perbandingan',
+    changes: ['Pilihan utama halaman (Format / Topik / Hari / Jam) jadi segmented besar paling kiri, bukan tab mono kecil.', 'Untuk sedikit grup, kartu berdampingan menggantikan grafik + tabel yang mengulang hal yang sama.', 'Median jadi angka utama; rata-rata hanya di tabel karena satu post viral (509×) menyeretnya.', 'Sampel kecil tetap diarsir dan diberi label di kartu.', 'Rumus dan banner proxy pindah ke "Cara membaca", sama seperti Ranking.'],
+    fixes: 'Menutup temuan Perbandingan 1–5. Angka nyata: Reels median 46,15% (49 post), Carousel 13,85% (2 post).',
+    html: () => shell('perbandingan', 'Perbandingan', `<span class="segm"><span class="on">Format</span><span>Topik</span><span>Hari</span><span>Jam</span></span><span class="chip"><small>Akun</small><span class="cv">Semua</span> ▾</span><span class="chip"><small>Metrik</small><span class="cv">ER (otomatis)</span> ▾</span><span class="chip"><small>Rentang</small><span class="cv">6 bulan</span> ▾</span><span class="chip"><small>Jendela</small><span class="cv">Kumulatif</span> ▾</span><span class="sp"></span><span class="linkish" style="display:inline-flex;gap:5px;align-items:center;font-size:13px">${ic('info', 'width="14" height="14"')} Cara membaca</span>`,
+      `<p class="metaline">Semua akun · 17 Mei – 17 Nov 2026 · 51 konten · median ER per format</p>
+      <div class="cmpcards">
+        <div class="cmpcard"><span class="fpill">Reels</span><span class="big">46,15%</span><div class="hbar"><i style="width:100%;background:var(--reels)"></i></div><span class="metaline">49 post · rentang 3,08% – 509× · rata-rata 11,8×</span></div>
+        <div class="cmpcard"><span class="fpill c">Carousel</span><span class="big">13,85%</span><div class="hbar"><i class="hatch" style="width:30%"></i></div><span class="metaline"><span class="pill" style="color:var(--warn);background:var(--warn-soft);border-color:transparent">sampel kecil · 2 post</span> rentang 12,31% – 15,38%</span></div>
+      </div>
+      <div class="note">${ic('info', 'width="16" height="16"')}<span><b>Reels 3,3× lebih tinggi dari Carousel</b>, tapi Carousel baru 2 post. Tunggu minimal 3 post sebelum dijadikan acuan.</span><span class="x">Lihat sebagai tabel</span></div>`) },
+  laporan: { label: 'Laporan', url: 'localhost:15173/laporan',
+    changes: ['Satu judul di header; filter jadi chip kecil di baris alat.', 'Seluruh baris bisa diklik; nama template jadi teks utama, nomor laporan jadi teks kedua.', 'Kolom "Sumber" berisi email tersamar diganti "Dibuat oleh" (orang atau jadwal).', 'Periode dan status dalam satu baris yang mudah dipindai.'],
+    fixes: 'Menutup temuan Laporan 1–4. Baris #003 nyata; baris #002 bertanda contoh.',
+    html: () => shell('laporan', 'Laporan', `<span class="chip"><small>Template</small><span class="cv">Semua</span> ▾</span><span class="chip"><small>Status</small><span class="cv">Semua</span> ▾</span><span class="sp"></span><span class="a-btn p">Buat laporan</span>`,
+      `<div class="panel flush"><table class="tbl"><thead><tr><th>Laporan</th><th>Periode (WIB)</th><th>Status</th><th>Dibuat oleh</th><th>Dibuat</th><th></th></tr></thead><tbody>
+        <tr><td><span class="acc"><span class="av" style="background:var(--surface-2);color:var(--ink)">${ic('doc', 'width="15" height="15"')}</span><span><b>Laporan standar</b><small>#003 · Emkay · template v1</small></span></span></td><td class="dt">9 – 15 Nov 2026</td><td><span class="st ok">Selesai · beku</span></td><td>admin (manual)</td><td class="dt">16 Nov · 15.33</td><td class="r"><span class="dots">⋯</span></td></tr>
+        <tr><td><span class="acc"><span class="av" style="background:var(--surface-2);color:var(--ink)">${ic('doc', 'width="15" height="15"')}</span><span><b>Laporan standar<span class="ex">contoh</span></b><small>#002 · Emkay · template v1</small></span></span></td><td class="dt">2 – 8 Nov 2026</td><td><span class="st ok">Selesai · beku</span></td><td>Jadwal mingguan</td><td class="dt">9 Nov · 08.00</td><td class="r"><span class="dots">⋯</span></td></tr>
+      </tbody></table></div>`) },
+  laporanDetail: { label: 'Detail laporan', url: 'localhost:15173/laporan/3',
+    changes: ['Header "Laporan › Laporan standar"; nomor, brand, dan periode jadi satu baris fakta dengan chip BEKU.', 'Isi laporan langsung di layar pertama; blok Unduh (4 kartu) dan Pengiriman kosong tidak lagi di atasnya.', 'Unduh jadi satu tombol menu (Excel, CSV, PDF, Slide); "Kirim laporan" berlabel lengkap.', 'Daftar isi, info laporan, dan riwayat pengiriman pindah ke kolom kanan yang ikut menggulir.', 'KPI tanpa nilai tidak dicetak sebagai kartu; satu catatan saja, karena laporan ini dikirim ke atasan.'],
+    fixes: 'Menutup temuan Detail laporan 1–5. Angka nyata laporan #003: 4 post, 246 likes, 3 komentar, ER median 36,54%.',
+    html: () => shell('laporan', '<span class="cr">Laporan ›</span><span class="cr2">Laporan standar</span>', `<span class="metaline">Laporan #003 · Emkay · 9 – 15 Nov 2026 (WIB) <span class="pill">${ic('lock', 'width="11" height="11"')} Beku · dihitung 16 Nov 15.33</span></span><span class="sp"></span><span class="a-btn">Unduh ▾</span><span class="a-btn p">${ic('send', 'width="14" height="14"')} Kirim laporan</span><span class="dots">⋯</span>`,
+      `<div class="two-r">
+        <div style="display:grid;gap:14px">
+          <div class="panel sec"><h3>1 · Ringkasan KPI <span class="metaline" style="display:inline">kumulatif, vs 2 – 8 Nov</span></h3>
+            <div class="kpi4">
+              <div class="kpi"><span class="kl">Post</span><span class="kv">4</span><span class="kd up">▲ +1 (+33,3%)</span></div>
+              <div class="kpi"><span class="kl">Likes</span><span class="kv">246</span><span class="kd up">▲ +185 (+303,3%)</span></div>
+              <div class="kpi"><span class="kl">Komentar</span><span class="kv">3</span><span class="kd up">▲ +2 (+200%)</span></div>
+              <div class="kpi"><span class="kl">ER median <span class="tag">proxy</span></span><span class="kv">36,54%</span><span class="kd up">▲ +27,31 pp</span></div>
+            </div>
+            <div class="note">${ic('info', 'width="16" height="16"')}<span><b>Views, Reach, Shares, Saves tidak tersedia</b> untuk akun Pribadi.</span></div>
+          </div>
+          <div class="panel sec"><h3>2 · Tren <span class="metaline" style="display:inline">ER median per hari</span></h3><div class="minibars"><i style="height:30%"></i><i style="height:55%"></i><i style="height:20%"></i><i style="height:80%"></i><i style="height:45%"></i><i style="height:60%"></i><i style="height:35%"></i></div><span class="metaline">batang ilustrasi; laporan memakai angka beku dari server</span></div>
+        </div>
+        <div style="display:grid;gap:14px">
+          <div class="panel"><h2>Isi laporan</h2><div class="toc" style="margin-top:8px"><a class="on">1 Ringkasan KPI</a><a>2 Tren</a><a>3 Konten teratas</a><a>4 Konten terbawah</a><a>5 Perbandingan</a><a>6 Pertumbuhan per umur post</a><a>7 Cakupan data</a></div></div>
+          <div class="panel"><h2>Pengiriman</h2><p class="metaline" style="margin:6px 0 10px">Belum pernah dikirim.</p><span class="a-btn sm">Kirim sekarang</span></div>
+          <div class="panel kv-list"><div><span>Template</span>v1</div><div><span>Pembanding</span>2 – 8 Nov 2026</div><div><span>Dibuat oleh</span>admin (manual)</div></div>
+        </div>
+      </div>`) },
+  template: { label: 'Template laporan', url: 'localhost:15173/template',
+    changes: ['Kartu template menggantikan tabel dengan kolom Status kosong dan nama yang menjorok.', 'Setiap kartu menunjukkan isi template (seksi) sehingga bisa dibandingkan tanpa membukanya.', 'Status (Aktif/Diarsipkan) cukup di filter segmented.', 'Kartu putus-putus "Template baru" menggantikan tombol kedua.'],
+    fixes: 'Menutup temuan Template laporan 1–3. Template nyata: Laporan standar, Global, v1, 7 seksi.',
+    html: () => shell('template', 'Template laporan', `<span class="segm"><span class="on">Aktif · 1</span><span>Diarsipkan · 0</span></span><span class="sp"></span><span class="a-btn p">+ Template baru</span>`,
+      `<div class="tcards">
+        <div class="tcard"><h3>Laporan standar</h3><span class="metaline">Semua brand (Global) · versi 1 · 7 seksi</span>
+          <div class="chips"><span class="pill">Ringkasan KPI</span><span class="pill">Tren</span><span class="pill">Konten teratas</span><span class="pill">Konten terbawah</span><span class="pill">Perbandingan</span><span class="pill">Pertumbuhan</span><span class="pill">Cakupan data</span></div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px"><span class="metaline">Diubah 13 Nov · 07.00</span><span><span class="a-btn sm">Ubah</span> <span class="dots">⋯</span></span></div></div>
+        <div class="tcard add">+ Template baru</div>
+      </div>`) },
+  editor: { label: 'Editor template', url: 'localhost:15173/template/1',
+    changes: ['Header "Template laporan › Laporan standar"; nama tidak lagi ditulis empat kali.', 'Setiap seksi: pegangan seret, nama yang dimengerti tim marketing, ringkasan parameter, tombol ikon ▲▼, menu ⋯ (Ubah, Hapus merah dengan konfirmasi). Kunci teknis seperti kpi_summary tidak tampil.', 'Separuh kanan dipakai untuk pratinjau laporan yang berubah saat seksi diatur.', 'Bilah simpan menempel di bawah dan hanya muncul saat ada perubahan.'],
+    fixes: 'Menutup temuan Editor template 1–5. Seksi dan parameter sesuai template nyata.',
+    html: () => {
+      const secs = [['Ringkasan KPI', 'Semua metrik · Kumulatif'], ['Tren', 'ER median · Kumulatif'], ['Konten teratas', 'ER (otomatis) · 5 konten · Kumulatif'], ['Konten terbawah', 'ER (otomatis) · 5 konten · Kumulatif'], ['Perbandingan', 'Format · ER (otomatis) · Kumulatif'], ['Pertumbuhan per umur post', 'T+1J sampai T+30H'], ['Cakupan data', 'Semua akun di cakupan']];
+      return shell('template', '<span class="cr">Template laporan ›</span><span class="cr2">Laporan standar</span>', `<span class="metaline">Semua brand (Global) · versi 1</span><span class="sp"></span><span class="a-btn">Arsipkan</span>`,
+      `<div class="two-r" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)">
+        <div style="display:grid;gap:10px">
+          <div class="field">Nama template <span style="color:var(--ink)">Laporan standar</span></div>
+          <div class="metaline" style="justify-content:space-between"><b style="color:var(--ink)">Seksi · 7 dari 12</b><span>urutan di sini = urutan di laporan</span></div>
+          ${secs.map((x, i) => `<div class="secrow">${ic('drag')}<span class="no">${i + 1}</span><span><b>${x[0]}</b><small>${x[1]}</small></span><span style="display:flex;gap:4px"><span class="icb">${ic('up')}</span><span class="icb">${ic('dn')}</span><span class="icb">${ic('more')}</span></span></div>`).join('')}
+          <span class="a-btn" style="justify-self:start">+ Tambah seksi</span>
+        </div>
+        <div style="display:grid;gap:10px;align-content:start"><b style="font-size:13px">Pratinjau</b><div class="prevpage"><i class="h"></i><i></i><i class="b"></i><i class="h"></i><i class="b"></i><i class="h"></i><i></i><i></i><i class="h"></i><i class="b"></i></div><span class="metaline">Contoh tata letak dengan data periode terakhir.</span></div>
+      </div>
+      <div class="savebar"><span>Ada 1 perubahan belum disimpan (urutan seksi)</span><span class="sp"></span><span class="a-btn sm">Batal</span><span class="a-btn sm" style="background:var(--accent);color:#1b1206">Simpan template</span></div>`);
+    } },
+  jadwal: { label: 'Jadwal laporan', url: 'localhost:15173/jadwal',
+    changes: ['Banner "Mode stub" diganti satu baris dalam bahasa tim: pengiriman masih simulasi.', 'Hanya satu tombol "Jadwal baru"; saat kosong, empty state yang memegang aksi.', 'Empty state ringkas dengan contoh jadwal sehingga orang langsung paham hasilnya.', 'Tab Jadwal / Tujuan kirim jadi segmented di baris alat.'],
+    fixes: 'Menutup temuan Jadwal laporan 1–4. Baris jadwal bertanda contoh hanya ilustrasi.',
+    html: () => shell('jadwal', 'Jadwal laporan', `<span class="segm"><span class="on">Jadwal · 0</span><span>Tujuan kirim · 0</span></span><span class="sp"></span><span class="metaline">${ic('info', 'width="14" height="14"')} Pengiriman masih simulasi, pesan dicatat di Kotak keluar.</span>`,
+      `<div class="empty"><span class="ic">${ic('cal', 'width="18" height="18"')}</span><div><b>Belum ada jadwal</b><p>Jadwal membuat laporan otomatis di waktu tetap dan mengirimkannya ke tujuan yang dipilih.</p></div><span class="a-btn p">Buat jadwal pertama</span></div>
+      <div class="panel flush"><table class="tbl"><thead><tr><th>Jadwal</th><th>Template</th><th>Tujuan</th><th>Berikutnya</th></tr></thead><tbody>
+        <tr><td><b>Setiap Senin 08.00</b><span class="ex">contoh</span><br><span class="metaline">Emkay · 7 hari terakhir</span></td><td>Laporan standar</td><td>Grup Marketing (WhatsApp)</td><td class="dt">Sen, 23 Nov · 08.00</td></tr>
+      </tbody></table><div class="panel-foot">Seperti inilah satu jadwal akan tampil setelah dibuat.</div></div>`) },
+  outbox: { label: 'Kotak keluar', url: 'localhost:15173/kotak-keluar',
+    changes: ['Kata "stub" tidak muncul lagi (eyebrow, chip menu, banner); diganti satu kalimat "masih simulasi".', 'Filter Saluran baru muncul setelah ada pesan.', 'Empty state memberi jalan pintas: kirim laporan terakhir sekarang.'],
+    fixes: 'Menutup temuan Kotak keluar 1–3.',
+    html: () => shell('outbox', 'Kotak keluar', `<span class="metaline">${ic('info', 'width="14" height="14"')} Simulasi: pesan di sini belum benar-benar dikirim.</span>`,
+      `<div class="empty"><span class="ic">${ic('inbox', 'width="18" height="18"')}</span><div><b>Kotak keluar kosong</b><p>Pesan muncul setelah laporan terjadwal atau kiriman manual diproses.</p></div><span class="a-btn">Kirim laporan #003 →</span></div>`) },
+  brand: { label: 'Brand', url: 'localhost:15173/brand',
+    changes: ['Satu kartu per brand berisi ringkasan: akun, post 90 hari, laporan terakhir. Tidak ada lagi kartu pilihan + panel detail yang mengulang nama.', 'Konteks bisnis bisa langsung diisi di kartu, dengan contoh, karena dipakai AI untuk alasan ranking.', 'Aksi Ubah/Hapus di menu ⋯; "Buka akun" jadi tombol biasa.', 'Kartu "Tambah brand" mengisi ruang kosong.'],
+    fixes: 'Menutup temuan Brand 1–5. Angka nyata: Emkay, 1 akun, 51 post 90 hari, laporan #003.',
+    html: () => shell('brand', 'Brand', `<span class="sp"></span><span class="a-btn p">+ Tambah brand</span>`,
+      `<div class="bcards">
+        <div class="tcard"><div style="display:flex;align-items:center;gap:10px"><span class="acc"><span class="av" style="background:linear-gradient(135deg,#1D3557,#2E4F8A);border-radius:9px">EM</span><span><b>Emkay</b><small>Brand aktif</small></span></span><span class="dots" style="margin-left:auto">⋯</span></div>
+          <div class="mini-stats"><span><b>1</b> akun milik sendiri</span><span><b>0</b> kompetitor</span><span><b>51</b> post 90 hari</span></div>
+          <span class="metaline">Laporan terakhir #003 · 9 – 15 Nov 2026</span>
+          <div class="field">Konteks bisnis <span style="height:auto;display:block" class="textarea">Mis. "Brand kemasan B2B, target UMKM makanan, nada santai." Dipakai AI untuk alasan di Ranking dan Laporan.</span></div>
+          <div style="display:flex;gap:6px"><span class="a-btn sm p">Buka akun →</span><span class="a-btn sm">Simpan konteks</span></div></div>
+        <div class="tcard add">+ Tambah brand</div>
+      </div>`) },
+  impor: { label: 'Riwayat impor', url: 'localhost:15173/ingest',
+    changes: ['Nama menu dan judul "Riwayat impor"; sumber "cdp" ditulis "Browser".', 'Peringatan dikelompokkan dan dijelaskan ("48 post tanpa insight: akun Pribadi"), tidak lagi berwarna peringatan untuk kondisi normal.', 'Waktu relatif ("Kemarin 16.16"); durasi yang belum terekam ditulis jujur, bukan 00:00:00.', 'Cakupan data jadi kartu ringkas di samping, detailnya tetap di halaman Akun.', 'Filter Akun dan Status di satu baris alat.'],
+    fixes: 'Menutup temuan Riwayat impor 1–6. Run nyata 16 Nov: 51 dan 50 snapshot.',
+    html: () => shell('impor', 'Riwayat impor', `<span class="chip"><small>Akun</small><span class="cv">Semua</span> ▾</span><span class="chip"><small>Status</small><span class="cv">Semua</span> ▾</span><span class="sp"></span><span class="a-btn">Unggah batch</span>`,
+      `<div class="two-r">
+        <div class="panel flush"><table class="tbl"><thead><tr><th>Waktu</th><th>Akun</th><th>Sumber</th><th>Hasil</th><th>Catatan</th><th class="r">Durasi</th></tr></thead><tbody>
+          <tr><td class="dt">Kemarin 16.16</td><td>@mktgenz</td><td>Browser</td><td><span class="st ok">Berhasil</span><br><span class="metaline">1 baru · 51 snapshot</span></td><td><span class="metaline">48 post tanpa insight (akun Pribadi)</span></td><td class="r metaline">tidak terekam</td></tr>
+          <tr><td class="dt">Kemarin 12.36</td><td>@mktgenz</td><td>Browser</td><td><span class="st ok">Berhasil</span><br><span class="metaline">0 baru · 50 snapshot</span></td><td><span class="metaline">47 post tanpa insight (akun Pribadi)</span></td><td class="r metaline">tidak terekam</td></tr>
+        </tbody></table></div>
+        <div class="panel kv-list"><b style="font-size:13px">Cakupan @mktgenz</b><div><span>Post 12 bulan</span>43</div><div><span>Rentang</span>31 Agu – 16 Nov 2026</div><div><span>Ber-insight</span>0% (Pribadi)</div><span class="metaline">Detail di halaman Akun →</span></div>
+      </div>`) },
+  collector: { label: 'Pengambilan data', url: 'localhost:15173/sesi-ig',
+    changes: ['Nama "Pengambilan data" menggantikan "Antrean collector"; istilah slot, run #, dan halaman diganti bahasa sehari-hari.', 'Empat kartu status ringkas dengan nilai pendek; penjelasan panjang pindah ke tooltip.', 'Waktu relatif dan hasil dalam satu baris per pekerjaan.', 'Audit log mengelompokkan aksi yang berulang ("3× jendela login dibuka").', 'Akun login (sesi Instagram) tampil di samping, termasuk siapa pengamatnya.'],
+    fixes: 'Menutup temuan Antrean collector 1–4. Pekerjaan dan audit nyata dari 16 Nov.',
+    html: () => shell('collector', 'Pengambilan data', `<span class="sp"></span><span class="a-btn">+ Tambah akun login</span>`,
+      `<div class="stat4">
+        <div class="stat"><small>Koneksi browser</small><b>0 dari 1 dipakai</b></div>
+        <div class="stat"><small>Jeda per akun</small><b>min. 5 menit</b></div>
+        <div class="stat"><small>Jadwal otomatis</small><b>08.00 setiap hari</b></div>
+        <div class="stat"><small>Browser</small><b><span class="st ok">Siap</span></b></div>
+      </div>
+      <div class="two-r" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)">
+        <div class="panel"><h2>Pekerjaan terakhir</h2><div class="feed" style="margin-top:6px">
+          <div><span class="when">Kemarin 16.16</span><span><b>@mktgenz</b> · jadwal harian · lewat Brook</span><span class="st ok">51 post</span></div>
+          <div><span class="when">Kemarin 12.36</span><span><b>@mktgenz</b> · tombol · lewat Brook</span><span class="st ok">50 post</span></div>
+          <div><span class="when">Kemarin 11.46</span><span><b>@mktgenz</b> · tombol · lewat Brook</span><span class="st ok">50 post</span></div>
+          <div><span class="when">Kemarin 11.41</span><span><b>@mktgenz</b> · tombol · lewat Brook</span><span class="st ok">12 post</span></div>
+        </div></div>
+        <div style="display:grid;gap:14px">
+          <div class="panel"><h2>Akun login</h2><div class="feed" style="margin-top:6px"><div style="grid-template-columns:minmax(0,1fr) auto"><span><b>Brook</b> · @brook_sato<br><span class="metaline">akun pengamat untuk kompetitor</span></span><span class="st ok">Aktif</span></div></div></div>
+          <div class="panel"><h2>Audit</h2><div class="feed" style="margin-top:6px">
+            <div style="grid-template-columns:86px minmax(0,1fr)"><span class="when">Kemarin 16.16</span><span>Ambil data selesai · 51 post</span></div>
+            <div style="grid-template-columns:86px minmax(0,1fr)"><span class="when">15.13 – 15.34</span><span>3× jendela login dibuka oleh admin</span></div>
+          </div></div>
+        </div>
+      </div>`) },
+  pengguna: { label: 'Pengguna', url: 'localhost:15173/pengguna',
+    changes: ['Baris "Anda" dikunci: peran dan status sendiri tidak bisa diubah dari sini (ada keterangannya).', 'Kolom "Terakhir masuk" ditambahkan, informasi yang paling dicari admin.', 'Tanggal dalam font teks, bukan monospace; judul tidak diulang.'],
+    fixes: 'Menutup temuan Pengguna 1–3. Baris admin nyata; baris anggota bertanda contoh.',
+    html: () => shell('pengguna', 'Pengguna', `<span class="metaline">1 admin · 0 anggota</span><span class="sp"></span><span class="a-btn p">+ Tambah pengguna</span>`,
+      `<div class="panel flush"><table class="tbl"><thead><tr><th>Pengguna</th><th>Peran</th><th>Status</th><th>Terakhir masuk</th><th class="r">Aksi</th></tr></thead><tbody>
+        <tr><td><span class="acc"><span class="av" style="background:var(--ink);color:var(--on-ink)">A</span><span><b>admin@demo.local</b><small>Anda · dibuat 16 Nov 2026</small></span></span></td><td>Admin <span class="lock">${ic('lock')} akun sendiri</span></td><td><span class="st ok">Aktif</span></td><td class="dt">Sesi ini</td><td class="r metaline">—</td></tr>
+        <tr><td><span class="acc"><span class="av" style="background:linear-gradient(135deg,#F2A33A,#B0396E)">TM</span><span><b>tim.marketing@contoh.id<span class="ex">contoh</span></b><small>dibuat 17 Nov 2026</small></span></span></td><td><span class="chip" style="height:28px">Anggota ▾</span></td><td><span class="st ok">Aktif</span></td><td class="dt">Belum pernah</td><td class="r"><span class="a-btn sm">Nonaktifkan</span></td></tr>
+      </tbody></table></div>`) },
+  login: { label: 'Login', url: 'localhost:15173/masuk',
+    changes: ['Timecode "00:00:00:00" diganti logo kecil + nama aplikasi.', 'Tombol "Tampilkan" jadi ikon mata di dalam kolom kata sandi.', 'Di HP, kartu punya jarak 16px di kedua sisi dan tidak terpotong.', 'Strip tiga warna di bawah kartu dihapus.'],
+    fixes: 'Menutup temuan Login 1–4. Perbaikan kartu terpotong sudah diterapkan di aplikasi.',
+    html: () => {
+      const card = `<div class="lcard"><div class="lb"><div class="logo"><i></i></div><b style="font-family:var(--font-display)">Ruang Edit Konten</b></div><div><h1>Masuk</h1><p class="metaline">Analitik konten media sosial</p></div><div class="field">Email <span class="inp" style="font-weight:400">nama@perusahaan.co.id</span></div><div class="field">Kata sandi <span class="inp" style="font-weight:400">••••••••${ic('eye')}</span></div><span class="go">Masuk</span><span class="metaline">Lupa kata sandi? Hubungi admin.</span></div>`;
+      return `<div class="loginstage">${card}<div class="lphone">${card}</div></div>`;
+    } },
+  mobile: { label: 'Tampilan HP', url: 'localhost:15173 · 390 px',
+    changes: ['Top bar 56px: menu ☰ (berisi brand switcher dan menu admin), judul, cari, avatar.', 'Chip filter yang bisa digeser menggantikan blok brand, akun, dan strip menu ±300px.', 'Bottom navigation lima menu yang paling sering dipakai.', 'Tabel jadi daftar kartu: thumbnail, caption satu baris, nilai di kanan.', 'Login: kartu dengan gutter 16px di kedua sisi.'],
+    fixes: 'Menutup temuan Tampilan HP 1–5, Login 1, dan pola G8.',
+    html: () => {
+      const nav = `<nav class="ph-nav"><span class="on">${ic('home')}Dasbor</span><span>${ic('grid')}Konten</span><span>${ic('bars')}Ranking</span><span>${ic('doc')}Laporan</span><span>${ic('more')}Lainnya</span></nav>`;
+      const top = (t) => `<div class="ph-top"><span class="ic">${ic('menu', 'width="16" height="16"')}</span><h1>${t}</h1><span class="sp"></span><span class="ic">${ic('search', 'width="15" height="15"')}</span><span class="ua">A</span></div>`;
+      const dash = `<div><div class="phone">${top('Dasbor')}<div class="ph-chips"><span class="chip"><span class="cv">Semua akun</span> ▾</span><span class="chip"><span class="cv">90 hari</span> ▾</span><span class="chip"><span class="cv">Kumulatif</span> ▾</span><span class="chip ghost">+ Kompetitor</span></div>
+        <div class="ph-body"><div class="ph-kpis"><div class="kpi hero"><span class="kl">ER median <span class="tag">proxy pengikut</span></span><span class="kv">41,54%</span><span class="kd">dari 51 post</span></div><div class="kpi"><span class="kl">Post</span><span class="kv">51</span></div><div class="kpi"><span class="kl">Likes</span><span class="kv">74.510</span></div><div class="kpi"><span class="kl">Komentar</span><span class="kv">456</span></div><div class="kpi"><span class="kl">Pengikut</span><span class="kv">130</span></div></div>
+        <div class="note" style="font-size:11.5px"><span><b>4 metrik belum tersedia</b> · akun Pribadi</span><span class="x">Info</span></div>
+        <div class="panel" style="padding:10px 12px"><h2 style="font-size:14px">Konten teratas</h2><div class="toplist">
+          <div class="trow"><span class="rk">1</span><span class="thumb th1"></span><span class="cap"><b>ini kata mas-mas yang di #fyp</b><small>23 Okt</small></span><span class="val"><span class="mult">509×</span></span></div>
+          <div class="trow"><span class="rk">2</span><span class="thumb th2"></span><span class="cap"><b>keburu ketahuan sifat gue</b><small>30 Okt</small></span><span class="val"><span class="mult">22,1×</span></span></div>
+          <div class="trow"><span class="rk">3</span><span class="thumb th3"></span><span class="cap"><b>dimasukin brief kepanjangan</b><small>27 Okt</small></span><span class="val"><span class="mult">13,4×</span></span></div>
+        </div></div></div>${nav}</div><p class="ph-cap">Dasbor: konten mulai di 110px dari atas, bukan 300px.</p></div>`;
+      const akun = `<div><div class="phone">${top('Akun')}<div class="ph-chips"><span class="chip"><span class="cv">Semua · 3</span></span><span class="chip">Milik sendiri</span><span class="chip">Kompetitor</span></div>
+        <div class="ph-body">
+          ${[['MK', 'linear-gradient(135deg,#F2A33A,#B0396E)', 'mktgenz', '<span class="st ok">Aktif</span>', 'Hari ini 16.16 · 51 post', '<span class="a-btn sm p">Ambil data</span>', ''], ['EO', 'linear-gradient(135deg,#1D3557,#2E4F8A)', 'emkay.official', '<span class="st wr">Perlu login ulang</span>', 'Kemarin 08.00', '<span class="a-btn sm">Login ulang</span>', '<span class="ex">contoh</span>'], ['KO', 'linear-gradient(135deg,#5E6E7C,#2B3844)', 'kompetitor.contoh', '<span class="st ok">Aktif</span>', 'Hari ini 08.00 · lewat pengamat', '<span class="a-btn sm p">Ambil data</span>', '<span class="ex">contoh</span>']].map((a) => `<div class="panel" style="padding:10px 12px;display:grid;gap:8px"><span class="acc"><span class="av" style="background:${a[1]}">${a[0]}</span><span style="min-width:0"><b>@${a[2]}${a[6]}</b><small>${a[4]}</small></span></span><span style="display:flex;justify-content:space-between;align-items:center;gap:8px">${a[3]}${a[5]}</span><span style="font-size:12px;color:var(--muted)">Tracking <span class="tg"></span></span></div>`).join('')}
+        </div>${nav}</div><p class="ph-cap">Akun: satu kartu ringkas per akun, aksi selalu di posisi yang sama.</p></div>`;
+      return `<div class="phones">${dash}${akun}</div>`;
+    } },
+};
+let curMock = 'dasbor';
+const MGROUPS = [
+  ['Analisis', ['dasbor', 'konten', 'detail', 'ranking', 'perbandingan']],
+  ['Laporan', ['laporan', 'laporanDetail', 'template', 'editor', 'jadwal', 'outbox']],
+  ['Data', ['brand', 'akun']],
+  ['Admin', ['impor', 'collector', 'pengguna']],
+  ['Lainnya', ['login', 'mobile']],
+];
+$('#mtabs').innerHTML = MGROUPS.map(([g, ks]) => `<div class="mgroup"><span>${g}</span>${ks.map((k) => `<button class="mtab" data-m="${k}" aria-pressed="false">${MOCKS[k].label}</button>`).join('')}</div>`).join('');
+let darkMock = false;
+function setMockTheme(d) {
+  darkMock = d;
+  $('#mLight').setAttribute('aria-pressed', !d); $('#mDark').setAttribute('aria-pressed', d);
+  document.querySelector('.frame').classList.toggle('mode-dark', d);
+}
+$('#mLight').onclick = () => setMockTheme(false);
+$('#mDark').onclick = () => setMockTheme(true);
+document.querySelectorAll('.mtab').forEach((b) => b.onclick = () => go('mockup-' + b.dataset.m));
+function renderMock(k) {
+  curMock = MOCKS[k] ? k : 'dasbor';
+  const m = MOCKS[curMock];
+  document.querySelectorAll('.mtab').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m === curMock));
+  $('#mUrl').textContent = m.url;
+  $('#mStage').innerHTML = m.html();
+  setMockTheme(darkMock);
+  $('#mChanges').innerHTML = m.changes.map((c) => `<li>${esc(c)}</li>`).join('');
+  $('#mFixes').textContent = m.fixes;
+}
+
+// ---------- prioritas ----------
+// Status lives in the page (it[2]: done | partial | todo, it[3]: note), so every viewer sees the same progress.
+const PILL = { done: 'Selesai', partial: 'Sebagian' };
+$('#prio').innerHTML = PRIO.map((c, ci) => `<div class="card pcol"><div><h3>${c.h}</h3><p class="when">${c.when}</p></div>${c.items.map((it, ii) => {
+  const id = `t${ci}-${ii}`; const st = it[2] || 'todo';
+  const checked = st === 'done' || store.get('audit-' + id) === '1';
+  return `<div class="task${st === 'done' ? ' is-done' : ''}"><input type="checkbox" id="${id}" ${checked ? 'checked' : ''} ${st === 'done' ? 'disabled' : ''}><label for="${id}"><b>${esc(it[0])}</b>${PILL[st] ? `<span class="st-pill ${st}">${PILL[st]}</span>` : ''}<small>${esc(it[1])}</small>${it[3] ? `<small class="note">${esc(it[3])}</small>` : ''}</label></div>`;
+}).join('')}</div>`).join('');
+const prioN = { done: 0, partial: 0, todo: 0 };
+PRIO.forEach((c) => c.items.forEach((it) => prioN[it[2] || 'todo']++));
+$('#prioCount').innerHTML = `<span class="st-pill done" style="margin:0">${prioN.done} selesai</span><span class="st-pill partial" style="margin:0">${prioN.partial} sebagian</span><span class="sev kecil">${prioN.todo} belum</span>`;
+document.querySelectorAll('.task input:not([disabled])').forEach((i) => i.onchange = () => store.set('audit-' + i.id, i.checked ? '1' : '0'));
+
+// ---------- routing (#ringkasan, #halaman-<id>, #mockup-<id>, #prioritas) ----------
+function show(hash) {
+  const h = (hash || '').replace(/^#/, '') || 'ringkasan';
+  let view = 'ringkasan';
+  if (h.startsWith('halaman')) { view = 'halaman'; const id = h.slice(8); renderPage(PAGES.find((p) => p.id === id) || curPage); }
+  else if (h.startsWith('mockup')) { view = 'mockup'; renderMock(h.slice(7) || curMock); }
+  else if (h === 'prioritas') view = 'prioritas';
+  ['ringkasan', 'halaman', 'mockup', 'prioritas'].forEach((v) => { $('#v-' + v).hidden = v !== view; });
+  document.querySelectorAll('.tab').forEach((t) => t.setAttribute('aria-current', t.dataset.view === view ? 'page' : 'false'));
+}
+function go(h) { if (location.hash === '#' + h) show('#' + h); else location.hash = h; window.scrollTo({ top: 0 }); }
+document.querySelectorAll('.tab').forEach((t) => t.onclick = () => go(t.dataset.view === 'halaman' ? 'halaman-' + curPage.id : t.dataset.view === 'mockup' ? 'mockup-' + curMock : t.dataset.view));
+window.addEventListener('hashchange', () => show(location.hash));
+show(location.hash);
+})();
+</script>
