@@ -96,6 +96,7 @@ function check(ok, what) { if (!ok) { failures.push(what); console.log('not ok:'
         { name: 'to-offset', to: '#first', offset: 0.5 },
         { name: 'first', to: '#first' },
       ] },
+      { name: 'pop', path: '/popup.html', clickFirst: 'button' },
       { name: 'short', path: '/blue.html', scroll: [{ name: 'down', to: '#only', offset: 1 }, { name: 'only', to: '#only' }] },
     ],
     dark: [{ name: 'd', path: '/page.html', scroll: [{ name: 'b', to: '#b' }] }],
@@ -114,6 +115,9 @@ function check(ok, what) { if (!ok) { failures.push(what); console.log('not ok:'
   await pixel(s, 'p.png', 300, 10, RED, 'A2 viewport shot from the top');
   await pixel(s, 'd.png', 300, 10, RED, 'A2 dark viewport shot from the top');
   await pixel(s, 'lazy.png', 300, 10, RED, 'A2 long smooth-scrolling page is back at the top');
+  // clickFirst: the viewport shot is taken before the scroll pass, which still runs for the full-page shot.
+  await pixel(s, 'pop.png', 400, 300, PINK, 'popup that closes on scroll is in the viewport shot');
+  await pixel(s, 'pop-full.png', 50, 1850, WHITE, 'clickFirst page is still scrolled before its full-page shot');
   // A3
   await pixel(s, 'p-b.png', 300, 10, GREEN, 'A3 to (top edge)');
   await pixel(s, 'p-b.png', 300, -10, GREEN, 'A3 to (bottom edge)');

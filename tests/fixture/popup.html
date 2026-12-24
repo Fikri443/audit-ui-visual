@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- The button opens a popup that closes as soon as the window scrolls; the box at 1800 turns white once seen. -->
+<style>
+  body { margin: 0; height: 2700px; background: #00f; }
+  #menu { position: fixed; left: 200px; top: 100px; width: 600px; height: 400px; background: #f0f; }
+  #box { position: absolute; top: 1800px; width: 100px; height: 100px; background: #000; }
+</style>
+<button onclick="menu.hidden = false">menu</button>
+<div id="menu" hidden></div>
+<div id="box"></div>
+<script>
+  addEventListener('scroll', () => { menu.hidden = true; });
+  new IntersectionObserver((e) => { if (e[0].isIntersecting) box.style.background = '#fff'; }).observe(box);
+</script>

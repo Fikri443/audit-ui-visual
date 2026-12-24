@@ -30,6 +30,8 @@
 //     { "name": "produksi-2", "to": "#production", "offset": 1.2 },   // 1.2 viewport heights further (sticky scenes)
 //     { "name": "tengah", "offset": 3 }                               // no "to": counted from the top of the page
 //   ] }
+// With "clickFirst" the viewport shot is taken before scrolling, so a popup the click opened is in it. A popup that
+// closes on scroll is still missing from the -full shot and the scroll items.
 // Limits: only the window is scrolled, not scrolling elements inside the page. At most 60 viewports are
 // scrolled through and the network wait gives up after 5 s, so very long or slow pages can stay incomplete.
 // An item says 'fail' and writes nothing when its selector matches nothing, when the target is not in the
@@ -139,8 +141,10 @@ const settle = cfg.settleMs ?? 2500;
       await goto(p, pg);
       if (pg.clickFirst) { await p.locator(pg.clickFirst).first().click(); await p.waitForLoadState('networkidle'); }
       await p.waitForTimeout(settle);
+      // A popup opened by clickFirst can close on scroll, so that viewport shot comes before the scroll pass.
+      let saved = pg.clickFirst && await save(p, pg.name);
       await reveal(p);
-      let saved = await save(p, pg.name);
+      if (!pg.clickFirst) saved = await save(p, pg.name);
       if (full) saved = await save(p, `${pg.name}-full`, { fullPage: true }) && saved;
       const h = await p.evaluate(() => [document.documentElement.scrollHeight, document.documentElement.scrollWidth - innerWidth]);
       if (saved) console.log('ok', pg.name, 'height', h[0], h[1] > 0 ? `HORIZONTAL OVERFLOW ${h[1]}px` : '');
